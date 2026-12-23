@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title data-i18n="page_title">パレット＆コンテナ積載シミュレータ v2 | 登録不要の無料パレット積み付け計算ツール</title>
+<meta name="description" data-i18n-content="meta_desc" content="パレットや20ft・40ftコンテナに段ボールが何箱載るかを登録不要ですぐ計算できる無料ブラウザツールです。耐荷重・CBM容積率・端数パレットの高さ計算・2D配置図・印刷用積付指示書まで1画面で完結します。">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8713063737815422" crossorigin="anonymous"></script>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #cbd5e1;
+  --border-light: #e2e8f0;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-light: #eff6ff;
+  --accent: #0d9488;
+  --accent-light: #f0fdfa;
+  --warn-bg: #fef3c7;
+  --warn-text: #92400e;
+  --warn-border: #f59e0b;
+  --danger-bg: #fee2e2;
+  --danger-text: #991b1b;
+  --danger-border: #ef4444;
+  --ok-bg: #dcfce7;
+  --ok-text: #166534;
+  --box-a: #3b82f6;
+  --box-a-stroke: #1d4ed8;
+  --box-b: #10b981;
+  --box-b-stroke: #047857;
+  --radius: 12px;
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 12px;
+}
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-light);
+  padding: 12px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+}
+.header-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.brand h1 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.3;
+}
+.brand-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+select, input, textarea, button {
+  font-family: inherit;
+  font-size: 16px;
+}
+.lang-select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  max-width: 170px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  min-height: 44px;
+  text-decoration: none;
+}
+.btn:hover { background: var(--surface-alt); border-color: #94a3b8; }
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.btn-accent:hover { background: #0f766e; }
+.btn-danger-outline {
+  color: var(--danger-text);
+  border-color: #fca5a5;
+  background: #fff;
+}
+.btn-danger-outline:hover { background: var(--danger-bg); }
+.btn-sm { padding: 7px 11px; font-size: 0.85rem; min-height: 38px; }
+
+.ad-slot {
+  margin: 14px 0;
+  text-align: center;
+  overflow: hidden;
+  width: 100%;
+}
+.ad-slot ins.adsbygoogle {
+  display: block;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 2px solid var(--primary-light);
+  padding-bottom: 8px;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.undo-bar {
+  display: none;
+  background: #1e293b;
+  color: #f8fafc;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.undo-bar.show { display: flex; }
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.preset-btn {
+  text-align: left;
+  padding: 9px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.84rem;
+  line-height: 1.3;
+  transition: all 0.15s;
+}
+.preset-btn strong { display: block; font-size: 0.88rem; margin-bottom: 2px; }
+.preset-btn span { font-size: 0.75rem; color: var(--text-muted); }
+.preset-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary-hover);
+}
+.preset-note {
+  font-size: 0.82rem;
+  color: var(--warn-text);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  display: none;
+}
+.preset-note.show { display: block; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.field label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.field input[type="number"],
+.field input[type="text"],
+.field select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  font-size: 16px;
+}
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+}
+.section-sub {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 14px 0 8px;
+  padding-left: 8px;
+  border-left: 4px solid var(--primary);
+}
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.toggle-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.toggle-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+.error-box {
+  display: none;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1.5px solid var(--danger-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.error-box.show { display: block; }
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.badge-info { background: var(--primary-light); color: var(--primary-hover); border: 1px solid #bfdbfe; }
+.badge-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #86efac; }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+.badge-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.kpi {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 12px;
+}
+.kpi.highlight {
+  background: var(--primary-light);
+  border-color: #93c5fd;
+}
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.kpi-val {
+  font-size: 1.38rem;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.2;
+}
+.kpi.highlight .kpi-val { color: var(--primary-hover); }
+.kpi-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.partial-box {
+  background: var(--accent-light);
+  border: 1px solid #5eead4;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  font-size: 0.9rem;
+}
+.partial-box strong { color: #0f766e; }
+
+.svg-wrap {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.svg-wrap svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.svg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  font-size: 0.82rem;
+  margin-top: 8px;
+  color: var(--text-muted);
+}
+.legend-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.svg-meta {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 6px;
+}
+
+.brick-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  justify-content: center;
+}
+.brick-note {
+  font-size: 0.82rem;
+  color: var(--warn-text);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin-top: 8px;
+  display: none;
+}
+.brick-note.show { display: block; }
+
+.checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  cursor: pointer;
+  font-size: 0.86rem;
+  user-select: none;
+}
+.check-item.done {
+  background: var(--ok-bg);
+  border-color: #86efac;
+  text-decoration: line-through;
+  color: var(--ok-text);
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.saved-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+.disclaimer-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-light);
+  border-left: 4px solid #64748b;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 14px;
+}
+.article-section h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 14px 0 8px;
+  color: var(--text);
+}
+.article-section h3 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  margin: 12px 0 6px;
+  color: var(--primary-hover);
+}
+.article-section p, .article-section li {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.article-section ul { padding-left: 20px; }
+.faq-item {
+  border-top: 1px solid var(--border-light);
+  padding: 10px 0;
+}
+.faq-q { font-weight: 700; color: var(--text); font-size: 0.93rem; margin-bottom: 4px; }
+.faq-a { font-size: 0.89rem; color: var(--text-muted); }
+
+footer {
+  max-width: 980px;
+  margin: 20px auto 30px;
+  padding: 16px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  z-index: 100;
+  display: none;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+}
+.toast.show { display: block; }
+.print-only { display: none; }
+
+@media print {
+  body { background: #fff; color: #000; }
+  header, .ad-slot, .toolbar, .action-row, .article-section, footer, .undo-bar, .no-print, .brick-controls, .bookmark-hint {
+    display: none !important;
+  }
+  .container { max-width: 100%; padding: 0; }
+  .card { box-shadow: none; border: 1px solid #94a3b8; break-inside: avoid; margin-bottom: 10px; }
+  .print-only { display: block; font-size: 0.85rem; margin-bottom: 8px; border-bottom: 2px solid #000; padding-bottom: 6px; }
+  .preset-grid { display: none; }
+}
+@media (max-width: 600px) {
+  .brand h1 { font-size: 1.02rem; }
+  .preset-grid { grid-template-columns: repeat(2, 1fr); }
+  .kpi-val { font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1 data-i18n="app_title">パレット＆コンテナ積載シミュレータ v2</h1>
+      <div class="brand-sub" data-i18n="app_subtitle">登録不要・完全無料のブラウザ積載計算機（2D配置図・CBM・重量制限対応）</div>
+    </div>
+    <div class="header-controls">
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="auto">AUTO</option>
+        <option value="ja">日本語 (JA)</option>
+        <option value="en">English (EN)</option>
+        <option value="zh">简体中文 (ZH)</option>
+        <option value="ko">한국어 (KO)</option>
+        <option value="es">Español (ES)</option>
+        <option value="pt">Português (PT)</option>
+        <option value="fr">Français (FR)</option>
+        <option value="de">Deutsch (DE)</option>
+      </select>
+      <button type="button" id="shareHeaderBtn" class="btn btn-sm" data-i18n="btn_share">紹介・共有</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="print-only" id="printHeader"></div>
+
+  <!-- 上部AdSense広告枠 -->
+  <div class="ad-slot no-print">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-8713063737815422"
+         data-ad-slot="6346072913"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- 入力カード -->
+  <section class="card" id="inputCard">
+    <div class="card-title">
+      <span data-i18n="sec_input">1. 積載先（器）と箱の条件を入力</span>
+      <span style="font-size:0.78rem;font-weight:600;color:var(--text-muted);" data-i18n="auto_calc_hint">※入力と同時に自動計算</span>
+    </div>
+
+    <div class="toolbar no-print">
+      <button type="button" id="sampleBtn" class="btn btn-primary btn-sm" data-i18n="btn_sample">サンプル読込</button>
+      <button type="button" id="clearBtn" class="btn btn-danger-outline btn-sm" data-i18n="btn_clear">入力クリア</button>
+    </div>
+
+    <div id="undoBar" class="undo-bar no-print">
+      <span data-i18n="undo_msg">入力内容をクリアしました。</span>
+      <button type="button" id="undoBtn" class="btn btn-sm" style="background:#f59e0b;color:#0f172a;border-color:#f59e0b;" data-i18n="btn_undo">元に戻す</button>
+    </div>
+
+    <div class="form-grid" style="margin-bottom:12px;">
+      <div class="field">
+        <label for="dimUnit" data-i18n="lbl_dim_unit">寸法の単位</label>
+        <select id="dimUnit">
+          <option value="mm">mm (ミリメートル)</option>
+          <option value="cm">cm (センチメートル)</option>
+          <option value="inch">inch (インチ)</option>
+          <option value="ft">ft (フィート)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="wtUnit" data-i18n="lbl_wt_unit">重量の単位</label>
+        <select id="wtUnit">
+          <option value="kg">kg (キログラム)</option>
+          <option value="lb">lb (ポンド)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-sub" data-i18n="sec_presets">積載先プリセット（ワンタップ反映）</div>
+    <div class="preset-grid" id="presetGrid"></div>
+    <div id="presetNote" class="preset-note"></div>
+
+    <div class="section-sub" data-i18n="sec_container">積載先（パレット・コンテナ・荷台）の内寸・制限</div>
+    <div class="form-grid">
+      <div class="field"><label for="cLen" data-i18n="lbl_c_len">長さ (L)</label><input type="number" id="cLen" inputmode="decimal" step="any" min="0"></div>
+      <div class="field"><label for="cWid" data-i18n="lbl_c_wid">幅 (W)</label><input type="number" id="cWid" inputmode="decimal" step="any" min="0"></div>
+      <div class="field"><label for="cHei" data-i18n="lbl_c_hei">最大高さ (H)</label><input type="number" id="cHei" inputmode="decimal" step="any" min="0"></div>
+      <div class="field"><label for="cMaxWt" data-i18n="lbl_c_maxwt">最大積載重量 (任意)</label><input type="number" id="cMaxWt" inputmode="decimal" step="any" min="0" placeholder="空欄で無制限" data-i18n-placeholder="ph_optional_wt"></div>
+      <div class="field"><label for="pThick" data-i18n="lbl_p_thick">パレット厚み (任意)</label><input type="number" id="pThick" inputmode="decimal" step="any" min="0" value="0"></div>
+      <div class="field"><label for="pWt" data-i18n="lbl_p_wt">パレット自重 (任意)</label><input type="number" id="pWt" inputmode="decimal" step="any" min="0" value="0"></div>
+      <div class="field"><label for="overLen" data-i18n="lbl_over_len">はみ出し許容 L (任意)</label><input type="number" id="overLen" inputmode="decimal" step="any" min="0" value="0"></div>
+      <div class="field"><label for="overWid" data-i18n="lbl_over_wid">はみ出し許容 W (任意)</label><input type="number" id="overWid" inputmode="decimal" step="any" min="0" value="0"></div>
+    </div>
+
+    <div class="section-sub" data-i18n="sec_box">箱（段ボール・カートン）の外寸・重量・数量</div>
+    <div class="form-grid">
+      <div class="field"><label for="bLen" data-i18n="lbl_b_len">箱の長さ (L)</label><input type="number" id="bLen" inputmode="decimal" step="any" min="0"></div>
+      <div class="field"><label for="bWid" data-i18n="lbl_b_wid">箱の幅 (W)</label><input type="number" id="bWid" inputmode="decimal" step="any" min="0"></div>
+      <div class="field"><label for="bHei" data-i18n="lbl_b_hei">箱の高さ (H)</label><input type="number" id="bHei" inputmode="decimal" step="any" min="0"></div>
+      <div class="field"><label for="bWt" data-i18n="lbl_b_wt">1箱の重量 (任意)</label><input type="number" id="bWt" inputmode="decimal" step="any" min="0" value="0"></div>
+      <div class="field"><label for="bQty" data-i18n="lbl_b_qty">総箱数 (任意)</label><input type="number" id="bQty" inputmode="numeric" step="1" min="0" placeholder="端数計算に使用" data-i18n-placeholder="ph_total_qty"></div>
+      <div class="field"><label for="clearance" data-i18n="lbl_clearance">箱の隙間・膨らみ余裕</label><input type="number" id="clearance" inputmode="decimal" step="any" min="0" value="0"></div>
+      <div class="field"><label for="maxLayers" data-i18n="lbl_max_layers">最大段数制限 (任意)</label><input type="number" id="maxLayers" inputmode="numeric" step="1" min="0" placeholder="荷崩れ防止用" data-i18n-placeholder="ph_max_layers"></div>
+    </div>
+
+    <div class="toggles">
+      <label class="toggle-item">
+        <input type="checkbox" id="allowRotate" checked>
+        <span data-i18n="lbl_allow_rotate">縦横90°回転して並べてよい</span>
+      </label>
+      <label class="toggle-item">
+        <input type="checkbox" id="keepUpright" checked>
+        <span data-i18n="lbl_keep_upright">天地無用（上下の向き固定）</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- 結果カード -->
+  <section class="card" id="resultCard">
+    <div class="card-title">
+      <span data-i18n="sec_result">2. 積載シミュレーション結果</span>
+      <span id="layoutMethodBadge" class="badge badge-info">-</span>
+    </div>
+
+    <div id="errorBox" class="error-box"></div>
+    <div id="warningBadges" class="badges"></div>
+
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi highlight">
+        <div class="kpi-label" data-i18n="kpi_total_per">1台あたりの最大積載数</div>
+        <div class="kpi-val" id="resTotal">0</div>
+        <div class="kpi-sub" id="resTotalSub">-</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_per_layer">1段あたりの箱数</div>
+        <div class="kpi-val" id="resPerLayer">0</div>
+        <div class="kpi-sub" id="resGridSub">-</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_layers">積載段数</div>
+        <div class="kpi-val" id="resLayers">0</div>
+        <div class="kpi-sub" id="resHeightSub">-</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_efficiency">容積率（積載効率）</div>
+        <div class="kpi-val" id="resEff">0%</div>
+        <div class="kpi-sub" id="resVolSub">-</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_weight">総重量（貨物＋パレット）</div>
+        <div class="kpi-val" id="resWt">-</div>
+        <div class="kpi-sub" id="resWtSub">-</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_pallets">必要台数 / 枚数</div>
+        <div class="kpi-val" id="resPallets">-</div>
+        <div class="kpi-sub" id="resPalletsSub">-</div>
+      </div>
+    </div>
+
+    <div id="partialBox" class="partial-box" style="display:none;"></div>
+
+    <!-- 2D上面配置図 -->
+    <div class="svg-wrap">
+      <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;" data-i18n="lbl_2d_view">2D上面配置図（1段あたり）</div>
+      <svg id="layoutSvg" viewBox="0 0 600 360" width="600" height="360" aria-label="2D Loading Layout"></svg>
+      <div class="svg-legend">
+        <span><i class="legend-dot" style="background:var(--box-a);"></i><span data-i18n="leg_normal">通常向き (Normal)</span></span>
+        <span><i class="legend-dot" style="background:var(--box-b);"></i><span data-i18n="leg_rotated">90°回転 (Rotated)</span></span>
+      </div>
+      <div class="svg-meta" id="svgMeta">-</div>
+      <div class="brick-controls">
+        <button type="button" id="brickToggleBtn" class="btn btn-sm" data-i18n="btn_brick_off">レンガ積み（偶数段90°反転）プレビュー：OFF</button>
+      </div>
+      <div id="brickNote" class="brick-note"></div>
+    </div>
+
+    <!-- 現場用チェックリスト -->
+    <div class="section-sub" data-i18n="sec_checklist">作業用 積付完了チェックリスト（タップで完了印）</div>
+    <div id="checklist" class="checklist"></div>
+
+    <!-- アクションボタン -->
+    <div class="action-row no-print">
+      <button type="button" id="copyBtn" class="btn btn-primary" data-i18n="btn_copy">積付・発注用テキストをコピー</button>
+      <button type="button" id="printBtn" class="btn btn-accent" data-i18n="btn_print">印刷・PDF出力（指示書）</button>
+      <button type="button" id="shareResultBtn" class="btn" data-i18n="btn_share_result">同じ悩みを持つ人にこのツールを紹介する</button>
+    </div>
+
+    <!-- 免責事項 -->
+    <div class="disclaimer-box" data-i18n="disclaimer_text">
+      ※免責事項：本ツールが算出する積載数・段数・容積率・CBM・総重量・端数パレットの高さは計算上の目安です。実際のコンテナ内寸の個体差、段ボールの膨らみ、荷崩れ防止、安全基準および積付結果の正確性を保証するものではありません。利用に伴う損害やトラブルの責任はユーザー自身に帰属します。
+    </div>
+  </section>
+
+  <!-- 保存パターン管理 -->
+  <section class="card no-print" id="saveCard">
+    <div class="card-title">
+      <span data-i18n="sec_save">3. よく使う組み合わせを保存（ブラウザ内）</span>
+    </div>
+    <div class="form-grid" style="grid-template-columns: 1fr auto; align-items:end;">
+      <div class="field">
+        <label for="saveName" data-i18n="lbl_save_name">保存名（例：FBA 120サイズ箱）</label>
+        <input type="text" id="saveName" placeholder="名前を入力して保存" data-i18n-placeholder="ph_save_name">
+      </div>
+      <button type="button" id="saveBtn" class="btn btn-primary" data-i18n="btn_save">現在の条件を保存</button>
+    </div>
+    <div id="savedList" class="saved-list"></div>
+  </section>
+
+  <!-- 結果直下AdSense広告枠 -->
+  <div class="ad-slot no-print">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-8713063737815422"
+         data-ad-slot="8178029333"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- 解説記事・FAQ（AdSense審査対策・SEO） -->
+  <article class="card article-section">
+    <h2 data-i18n="art_h2_1">登録不要で使える無料のパレット＆コンテナ積載計算ツールについて</h2>
+    <p data-i18n="art_p_1">倉庫での入出荷作業や海外輸出入、Amazon FBAへの納品準備において、「同じサイズの段ボールがパレットやコンテナに何箱載るか」を毎回手計算するのは時間とミスのもとになります。この無料オンライン計算機は、登録やアプリのインストールを一切行わず、ブラウザだけで20ft・40ft海上コンテナや各種パレット、軽バン・2t・4tトラックの積載シミュレーションを瞬時に完了できます。</p>
+
+    <h3 data-i18n="art_h3_logic">高精度な自動比較ロジックと現場向けの安全設計</h3>
+    <ul>
+      <li data-i18n="art_li_1"><strong>3パターンの自動最適化：</strong>通常配置（Normal）、90°回転配置（Rotated）、そして余白に異なる向きを差し込む簡易混合配置（Split）を自動で比較し、最も多く積載できるパターンを採用します。</li>
+      <li data-i18n="art_li_2"><strong>誤計算防止ガード：</strong>パレットからコンテナやトラックのプリセットへ切り替えた際、パレットの厚み・はみ出し許容値を自動で0にリセットし、現場での計算ミスを防ぎます。</li>
+      <li data-i18n="art_li_3"><strong>重量制限と天地無用の警告：</strong>最大積載重量を超える場合は自動で段数を制限し、天地無用を解除して箱を横倒しにした配置が採用された場合は警告バッジで明示します。</li>
+      <li data-i18n="art_li_4"><strong>印刷・PDF積付指示書：</strong>印刷ボタンを押すだけで広告や入力ボタンを非表示にし、そのまま現場へ持ち込めるクリーンな指示書として出力できます。</li>
+    </ul>
+
+    <h2 data-i18n="art_h2_faq">よくある質問（FAQ）</h2>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="faq_q1">Q. 入力した段ボールのサイズや保存データは外部に送信されますか？</div>
+      <div class="faq-a" data-i18n="faq_a1">いいえ。すべての計算と保存はお使いのブラウザ内（LocalStorage）で完結しており、外部サーバーへの通信やデータ収集は一切行いません。</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="faq_q2">Q. 20ftや40ftコンテナの「実効高」とは何ですか？</div>
+      <div class="faq-a" data-i18n="faq_a2">海上コンテナは入口のドア枠が庫内の天井より少し低くなっています。当ツールでは安全のためドア枠の高さを実効高（20ft/40ftは2280mm、40ft HCは2585mm）としてプリセット登録しています。</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="faq_q3">Q. inchやlbで入力した場合、mmやkgの換算値も確認できますか？</div>
+      <div class="faq-a" data-i18n="faq_a3">はい。inch / lbを選択している場合、計算結果画面およびコピー用テキストにmm・kg・CBM（m³）の換算値が自動的に併記されます。</div>
+    </div>
+  </article>
+
+  <p class="bookmark-hint" style="text-align:center;font-size:0.8rem;color:var(--text-muted);margin-top:8px;" data-i18n="bookmark_hint">
+    次回すぐ開けるように、ブラウザのブックマークやスマホのホーム画面への追加がおすすめです。
+  </p>
+</main>
+<footer>
+  <p data-i18n="footer_disclaimer">※算出結果は計算上の目安です。実際のコンテナ内寸誤差・荷崩れ・安全性等は保証できません。</p>
+  <p style="margin-top:6px;">
+    <a href="./privacy.html" data-i18n="privacy_link">プライバシーポリシー</a> |
+    <span data-i18n="footer_copy">© 2026 Pallet & Container Load Calc Lite</span>
+  </p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const PRESETS = [
+    { id: "jp_std", type: "pallet", l: 1100, w: 1100, h: 1500, maxWt: "", pThick: 150, pWt: 20, key: "p_jp_std" },
+    { id: "fba", type: "pallet", l: 1100, w: 1100, h: 1800, maxWt: "", pThick: 150, pWt: 20, key: "p_fba", noteKey: "note_fba" },
+    { id: "eur", type: "pallet", l: 1200, w: 800, h: 1500, maxWt: "", pThick: 144, pWt: 25, key: "p_eur" },
+    { id: "us", type: "pallet", l: 1219, w: 1016, h: 1500, maxWt: "", pThick: 140, pWt: 22, key: "p_us" },
+    { id: "c20", type: "container", l: 5898, w: 2352, h: 2280, maxWt: 28200, pThick: 0, pWt: 0, key: "p_c20", noteKey: "note_c20" },
+    { id: "c40", type: "container", l: 12032, w: 2352, h: 2280, maxWt: 26600, pThick: 0, pWt: 0, key: "p_c40", noteKey: "note_c40" },
+    { id: "c40hc", type: "container", l: 12032, w: 2352, h: 2585, maxWt: 26460, pThick: 0, pWt: 0, key: "p_c40hc", noteKey: "note_c40hc" },
+    { id: "kei", type: "truck", l: 1800, w: 1200, h: 1150, maxWt: 350, pThick: 0, pWt: 0, key: "p_kei" },
+    { id: "t2", type: "truck", l: 3100, w: 1600, h: 1800, maxWt: 2000, pThick: 0, pWt: 0, key: "p_t2" },
+    { id: "t4", type: "truck", l: 6200, w: 2100, h: 2100, maxWt: 4000, pThick: 0, pWt: 0, key: "p_t4" },
+    { id: "custom", type: "custom", l: null, w: null, h: null, maxWt: null, pThick: null, pWt: null, key: "p_custom" }
+  ];
+
+  const I18N = {
+    ja: {
+      page_title: "パレット＆コンテナ積載シミュレータ v2 | 登録不要の無料パレット積み付け計算ツール",
+      meta_desc: "パレットや20ft・40ftコンテナに段ボールが何箱載るかを登録不要ですぐ計算できる無料ブラウザツールです。耐荷重・CBM容積率・端数パレットの高さ計算・2D配置図・印刷用積付指示書まで1画面で完結します。",
+      app_title: "パレット＆コンテナ積載シミュレータ v2",
+      app_subtitle: "登録不要・完全無料のブラウザ積載計算機（2D配置図・CBM・重量制限対応）",
+      btn_share: "紹介・共有",
+      sec_input: "1. 積載先（器）と箱の条件を入力",
+      auto_calc_hint: "※入力と同時に自動計算",
+      btn_sample: "サンプル読込",
+      btn_clear: "入力クリア",
+      undo_msg: "入力内容をクリアしました。",
+      btn_undo: "元に戻す",
+      lbl_dim_unit: "寸法の単位",
+      lbl_wt_unit: "重量の単位",
+      sec_presets: "積載先プリセット（ワンタップ反映）",
+      sec_container: "積載先（パレット・コンテナ・荷台）の内寸・制限",
+      lbl_c_len: "長さ (L)", lbl_c_wid: "幅 (W)", lbl_c_hei: "最大高さ (H)",
+      lbl_c_maxwt: "最大積載重量 (任意)", ph_optional_wt: "空欄で無制限",
+      lbl_p_thick: "パレット厚み (任意)", lbl_p_wt: "パレット自重 (任意)",
+      lbl_over_len: "はみ出し許容 L (任意)", lbl_over_wid: "はみ出し許容 W (任意)",
+      sec_box: "箱（段ボール・カートン）の外寸・重量・数量",
+      lbl_b_len: "箱の長さ (L)", lbl_b_wid: "箱の幅 (W)", lbl_b_hei: "箱の高さ (H)",
+      lbl_b_wt: "1箱の重量 (任意)", lbl_b_qty: "総箱数 (任意)", ph_total_qty: "端数計算に使用",
+      lbl_clearance: "箱の隙間・膨らみ余裕", lbl_max_layers: "最大段数制限 (任意)", ph_max_layers: "荷崩れ防止用",
+      lbl_allow_rotate: "縦横90°回転して並べてよい",
+      lbl_keep_upright: "天地無用（上下の向き固定）",
+      sec_result: "2. 積載シミュレーション結果",
+      kpi_total_per: "1台あたりの最大積載数",
+      kpi_per_layer: "1段あたりの箱数",
+      kpi_layers: "積載段数",
+      kpi_efficiency: "容積率（積載効率）",
+      kpi_weight: "総重量（貨物＋パレット）",
+      kpi_pallets: "必要台数 / 枚数",
+      lbl_2d_view: "2D上面配置図（1段あたり）",
+      leg_normal: "通常向き (Normal)", leg_rotated: "90°回転 (Rotated)",
+      btn_brick_off: "レンガ積み（偶数段90°反転）プレビュー：OFF",
+      btn_brick_on: "レンガ積み（偶数段90°反転）プレビュー：ON",
+      sec_checklist: "作業用 積付完了チェックリスト（タップで完了印）",
+      btn_copy: "積付・発注用テキストをコピー",
+      btn_print: "印刷・PDF出力（指示書）",
+      btn_share_result: "同じ悩みを持つ人にこのツールを紹介する",
+      disclaimer_text: "※免責事項：本ツールが算出する積載数・段数・容積率・CBM・総重量・端数パレットの高さは計算上の目安です。実際のコンテナ内寸の個体差、段ボールの膨らみ、荷崩れ防止、安全基準および積付結果の正確性を保証するものではありません。利用に伴う損害やトラブルの責任はユーザー自身に帰属します。",
+      sec_save: "3. よく使う組み合わせを保存（ブラウザ内）",
+      lbl_save_name: "保存名（例：FBA 120サイズ箱）", ph_save_name: "名前を入力して保存",
+      btn_save: "現在の条件を保存",
+      btn_load: "読込", btn_del: "削除",
+      art_h2_1: "登録不要で使える無料のパレット＆コンテナ積載計算ツールについて",
+      art_p_1: "倉庫での入出荷作業や海外輸出入、Amazon FBAへの納品準備において、「同じサイズの段ボールがパレットやコンテナに何箱載るか」を毎回手計算するのは時間とミスのもとになります。この無料オンライン計算機は、登録やアプリのインストールを一切行わず、ブラウザだけで20ft・40ft海上コンテナや各種パレット、軽バン・2t・4tトラックの積載シミュレーションを瞬時に完了できます。",
+      art_h3_logic: "高精度な自動比較ロジックと現場向けの安全設計",
+      art_li_1: "3パターンの自動最適化：通常配置（Normal）、90°回転配置（Rotated）、そして余白に異なる向きを差し込む簡易混合配置（Split）を自動で比較し、最も多く積載できるパターンを採用します。",
+      art_li_2: "誤計算防止ガード：パレットからコンテナやトラックのプリセットへ切り替えた際、パレットの厚み・はみ出し許容値を自動で0にリセットし、現場での計算ミスを防ぎます。",
+      art_li_3: "重量制限と天地無用の警告：最大積載重量を超える場合は自動で段数を制限し、天地無用を解除して箱を横倒しにした配置が採用された場合は警告バッジで明示します。",
+      art_li_4: "印刷・PDF積付指示書：印刷ボタンを押すだけで広告や入力ボタンを非表示にし、そのまま現場へ持ち込めるクリーンな指示書として出力できます。",
+      art_h2_faq: "よくある質問（FAQ）",
+      faq_q1: "Q. 入力した段ボールのサイズや保存データは外部に送信されますか？",
+      faq_a1: "いいえ。すべての計算と保存はお使いのブラウザ内（LocalStorage）で完結しており、外部サーバーへの通信やデータ収集は一切行いません。",
+      faq_q2: "Q. 20ftや40ftコンテナの「実効高」とは何ですか？",
+      faq_a2: "海上コンテナは入口のドア枠が庫内の天井より少し低くなっています。当ツールでは安全のためドア枠の高さを実効高（20ft/40ftは2280mm、40ft HCは2585mm）としてプリセット登録しています。",
+      faq_q3: "Q. inchやlbで入力した場合、mmやkgの換算値も確認できますか？",
+      faq_a3: "はい。inch / lbを選択している場合、計算結果画面およびコピー用テキストにmm・kg・CBM（m³）の換算値が自動的に併記されます。",
+      bookmark_hint: "次回すぐ開けるように、ブラウザのブックマークやスマホのホーム画面への追加がおすすめです。",
+      footer_disclaimer: "※算出結果は計算上の目安です。実際のコンテナ内寸誤差・荷崩れ・安全性等は保証できません。",
+      privacy_link: "プライバシーポリシー",
+      footer_copy: "© 2026 Pallet & Container Load Calc Lite",
+      p_jp_std: "日本標準パレット", p_fba: "Amazon FBA納品標準", p_eur: "EURパレット", p_us: "USパレット",
+      p_c20: "20ftコンテナ", p_c40: "40ftコンテナ", p_c40hc: "40ft HCコンテナ",
+      p_kei: "軽バン（標準）", p_t2: "2tトラック（標準）", p_t4: "4tトラック（ワイド）", p_custom: "カスタム（自由入力）",
+      note_fba: "※注記：1箱重量や総高ルールは最新FBA規約をご確認のうえ必要に応じて調整してください。",
+      note_c20: "※ドア枠基準の実効高 2280mm を適用しています（参考内寸高 2393mm）。パレット厚み・はみ出しは0にリセットされました。",
+      note_c40: "※ドア枠基準の実効高 2280mm を適用しています（参考内寸高 2393mm）。パレット厚み・はみ出しは0にリセットされました。",
+      note_c40hc: "※ドア枠基準の実効高 2585mm を適用しています（参考内寸高 2698mm）。パレット厚み・はみ出しは0にリセットされました。",
+      err_no_fit: "箱のサイズが積載先（有効内寸）より大きいため、1箱も載せられません。寸法または回転設定をご確認ください。",
+      err_invalid: "積載先と箱の長さ・幅・高さに0より大きい数値を入力してください。",
+      warn_wt_limit: "重量制限により段数を制限しました",
+      warn_side_on: "※この配置は箱を横倒しにする前提です",
+      warn_max_layer: "指定された最大段数で制限しています",
+      method_normal: "通常配置 (Normal)", method_rotated: "90°回転 (Rotated)", method_split: "簡易混合 (Split)",
+      unit_boxes: "箱", unit_layers: "段", unit_pallets: "台/枚",
+      partial_fmt: "満杯 {full}台 ＋ 端数 1台（{rem}箱 / {remLayers}段 / 高さ 約{remH} / 重量 約{remW}）",
+      full_only_fmt: "満杯 {full}台（端数なし）",
+      dead_space: "余白",
+      brick_warn: "※偶数段を90°反転すると1段あたりの箱数が {a}箱 → {b}箱 に変わります。",
+      brick_same: "奇数段・偶数段とも同じ箱数（{a}箱）でレンガ積み可能です。",
+      msg_copied: "コピーしました", msg_saved: "保存しました", msg_loaded: "読み込みました", msg_deleted: "削除しました",
+      msg_shared: "共有リンクをコピーしました", msg_no_saved: "まだ保存された組み合わせはありません。",
+      msg_enter_name: "保存名を入力してください",
+      chk_layer: "段目", chk_pallet: "台目",
+      share_text: "パレットや20ft/40ftコンテナに段ボールが何箱載るか即計算できる無料ブラウザツールです。登録不要・2D配置図・CBM・重量制限対応！",
+      preset_reset_toast: "誤計算防止のためパレット厚み・はみ出しを0にリセットしました"
+    },
+    en: {
+      page_title: "Pallet & Container Load Calc Lite v2 | Free Online Box Loading Calculator",
+      meta_desc: "Free online pallet and 20ft/40ft container loading calculator with no signup required. Instantly check how many boxes fit, weight limits, CBM, 2D carton palletization layout, and printable load sheets.",
+      app_title: "Pallet & Container Load Calc Lite v2",
+      app_subtitle: "Free browser-based palletization & container load optimizer (No signup, 2D view, CBM)",
+      btn_share: "Share",
+      sec_input: "1. Enter Container & Carton Dimensions",
+      auto_calc_hint: "*Auto-calculates on input",
+      btn_sample: "Load Sample",
+      btn_clear: "Clear",
+      undo_msg: "Inputs cleared.",
+      btn_undo: "Undo",
+      lbl_dim_unit: "Dimension Unit",
+      lbl_wt_unit: "Weight Unit",
+      sec_presets: "Quick Presets (One-tap)",
+      sec_container: "Pallet / Container / Truck Inner Dimensions",
+      lbl_c_len: "Length (L)", lbl_c_wid: "Width (W)", lbl_c_hei: "Max Height (H)",
+      lbl_c_maxwt: "Max Payload (Optional)", ph_optional_wt: "Blank = Unlimited",
+      lbl_p_thick: "Pallet Height (Optional)", lbl_p_wt: "Pallet Tare Wt (Optional)",
+      lbl_over_len: "Overhang L (Optional)", lbl_over_wid: "Overhang W (Optional)",
+      sec_box: "Box (Carton) Outer Dimensions & Quantity",
+      lbl_b_len: "Box Length (L)", lbl_b_wid: "Box Width (W)", lbl_b_hei: "Box Height (H)",
+      lbl_b_wt: "Weight per Box (Optional)", lbl_b_qty: "Total Boxes (Optional)", ph_total_qty: "For partial pallet calc",
+      lbl_clearance: "Box Gap / Bulge Margin", lbl_max_layers: "Max Layers (Optional)", ph_max_layers: "Safety limit",
+      lbl_allow_rotate: "Allow 90° horizontal rotation",
+      lbl_keep_upright: "Keep upright (This side up)",
+      sec_result: "2. Loading Simulation Results",
+      kpi_total_per: "Max Boxes per Load",
+      kpi_per_layer: "Boxes per Layer",
+      kpi_layers: "Max Layers",
+      kpi_efficiency: "Volume Efficiency",
+      kpi_weight: "Total Weight (Cargo + Pallet)",
+      kpi_pallets: "Required Units",
+      lbl_2d_view: "2D Top-Down Layout (Per Layer)",
+      leg_normal: "Normal", leg_rotated: "Rotated 90°",
+      btn_brick_off: "Interlocking (Even-layer 90° flip) Preview: OFF",
+      btn_brick_on: "Interlocking (Even-layer 90° flip) Preview: ON",
+      sec_checklist: "Loading Completion Checklist (Tap to mark done)",
+      btn_copy: "Copy Loading Summary",
+      btn_print: "Print / PDF Load Sheet",
+      btn_share_result: "Share this tool with someone who needs it",
+      disclaimer_text: "*Disclaimer: All box counts, layers, volume efficiency, CBM, weights, and partial pallet heights are estimates only. Actual container tolerances, box bulging, stability, and safety are not guaranteed. Use at your own risk.",
+      sec_save: "3. Save Frequent Combinations (Local)",
+      lbl_save_name: "Save Name (e.g. FBA 120 Box)", ph_save_name: "Enter a name to save",
+      btn_save: "Save Current Setup",
+      btn_load: "Load", btn_del: "Delete",
+      art_h2_1: "About This Free Online Pallet & Container Loading Calculator",
+      art_p_1: "Calculating how many boxes fit on a pallet or inside a 20ft/40ft shipping container by hand takes time and leads to costly mistakes. This free container loading calculator requires no signup and runs directly in your browser to optimize carton palletization with a clear 2D layout.",
+      art_h3_logic: "Smart Auto-Comparison & Field Safety Features",
+      art_li_1: "3-Way Auto Optimization: Compares Normal, 90° Rotated, and Split mixed layouts automatically to maximize boxes per layer.",
+      art_li_2: "Preset Reset Guard: Switching from pallets to containers or trucks automatically resets pallet thickness and overhang to 0 to prevent miscalculations.",
+      art_li_3: "Weight & Side-On Warnings: Limits layers automatically when payload is exceeded and warns clearly if turning boxes on their side is used.",
+      art_li_4: "Printable Load Sheets: Hide ads and buttons automatically with one click to print clean instructions for warehouse staff.",
+      art_h2_faq: "Frequently Asked Questions (FAQ)",
+      faq_q1: "Q. Are my box dimensions or saved setups sent to any server?",
+      faq_a1: "No. Everything runs 100% locally in your browser using LocalStorage with zero external API calls.",
+      faq_q2: "Q. What is the effective height for 20ft and 40ft containers?",
+      faq_a2: "The door frame is lower than the interior ceiling. We preset the safer door frame heights (2280mm for 20ft/40ft, 2585mm for 40ft HC).",
+      faq_q3: "Q. Are mm/kg/CBM shown when using inches and pounds?",
+      faq_a3: "Yes. When inch/lb are selected, mm, kg, and CBM conversions are automatically shown alongside your results and copied text.",
+      bookmark_hint: "Tip: Bookmark this page or add it to your home screen for quick access at the warehouse.",
+      footer_disclaimer: "*Results are estimates only. Actual container tolerances and load safety are not guaranteed.",
+      privacy_link: "Privacy Policy",
+      footer_copy: "© 2026 Pallet & Container Load Calc Lite",
+      p_jp_std: "JP Standard Pallet", p_fba: "Amazon FBA Standard", p_eur: "EUR Pallet", p_us: "US Pallet",
+      p_c20: "20ft Container", p_c40: "40ft Container", p_c40hc: "40ft HC Container",
+      p_kei: "Kei Van (JP)", p_t2: "2t Truck (Std)", p_t4: "4t Truck (Wide)", p_custom: "Custom",
+      note_fba: "*Note: Please verify the latest FBA max height and box weight rules and adjust as needed.",
+      note_c20: "*Using door frame height 2280mm (interior 2393mm). Pallet height & overhang reset to 0.",
+      note_c40: "*Using door frame height 2280mm (interior 2393mm). Pallet height & overhang reset to 0.",
+      note_c40hc: "*Using door frame height 2585mm (interior 2698mm). Pallet height & overhang reset to 0.",
+      err_no_fit: "The box is larger than the container inner dimensions. Zero boxes fit. Check dimensions or rotation.",
+      err_invalid: "Please enter positive numbers for container and box Length, Width, and Height.",
+      warn_wt_limit: "Layers limited by max payload",
+      warn_side_on: "*Warning: This layout places boxes on their side",
+      warn_max_layer: "Limited by user max layers setting",
+      method_normal: "Normal", method_rotated: "Rotated 90°", method_split: "Split Mixed",
+      unit_boxes: "boxes", unit_layers: "layers", unit_pallets: "units",
+      partial_fmt: "Full: {full} + Partial: 1 ({rem} boxes / {remLayers} layers / H: ~{remH} / Wt: ~{remW})",
+      full_only_fmt: "Full: {full} (no partial)",
+      dead_space: "Margin",
+      brick_warn: "*Flipping even layers 90° changes box count per layer from {a} to {b}.",
+      brick_same: "Same count ({a} boxes) on odd and even layers. Interlocking OK.",
+      msg_copied: "Copied to clipboard", msg_saved: "Saved", msg_loaded: "Loaded", msg_deleted: "Deleted",
+      msg_shared: "Share link copied", msg_no_saved: "No saved combinations yet.",
+      msg_enter_name: "Please enter a name",
+      chk_layer: "Layer", chk_pallet: "Unit",
+      share_text: "Free pallet & 20ft/40ft container loading calculator! No signup, 2D layout, CBM, and weight limit checks.",
+      preset_reset_toast: "Pallet thickness & overhang reset to 0 to prevent miscalculation"
+    },
+    zh: {
+      page_title: "托盘与集装箱装载模拟器 v2 | 免费免注册装箱计算器",
+      meta_desc: "免费在线计算托盘及20ft/40ft集装箱可装纸箱数量。无需注册，支持2D平面图、CBM体积利用率、限重及打印装箱单。",
+      app_title: "托盘与集装箱装载模拟器 v2",
+      app_subtitle: "免注册・完全免费浏览器装箱计算器（2D图・CBM・限重）",
+      btn_share: "分享",
+      sec_input: "1. 输入装载容器与纸箱尺寸",
+      auto_calc_hint: "*输入即自动计算",
+      btn_sample: "加载示例", btn_clear: "清空", undo_msg: "已清空输入。", btn_undo: "撤销",
+      lbl_dim_unit: "尺寸单位", lbl_wt_unit: "重量单位",
+      sec_presets: "常用预设（一键填充）",
+      sec_container: "托盘 / 集装箱 / 货车内尺寸与限制",
+      lbl_c_len: "长度 (L)", lbl_c_wid: "宽度 (W)", lbl_c_hei: "最大高度 (H)",
+      lbl_c_maxwt: "最大载重 (可选)", ph_optional_wt: "留空不限",
+      lbl_p_thick: "托盘高度 (可选)", lbl_p_wt: "托盘自重 (可选)",
+      lbl_over_len: "允许悬伸 L (可选)", lbl_over_wid: "允许悬伸 W (可选)",
+      sec_box: "纸箱外尺寸・重量・数量",
+      lbl_b_len: "箱长 (L)", lbl_b_wid: "箱宽 (W)", lbl_b_hei: "箱高 (H)",
+      lbl_b_wt: "单箱重量 (可选)", lbl_b_qty: "总箱数 (可选)", ph_total_qty: "用于计算尾数托盘",
+      lbl_clearance: "箱间隙/膨胀余量", lbl_max_layers: "最大层数 (可选)", ph_max_layers: "防倒塌限制",
+      lbl_allow_rotate: "允许水平90°旋转", lbl_keep_upright: "向上（禁止横放）",
+      sec_result: "2. 装载模拟结果",
+      kpi_total_per: "单托盘/柜最大装箱数", kpi_per_layer: "每层箱数", kpi_layers: "堆叠层数",
+      kpi_efficiency: "容积率", kpi_weight: "总重量（货+托盘）", kpi_pallets: "所需数量",
+      lbl_2d_view: "2D俯视排布图（单层）", leg_normal: "正常方向", leg_rotated: "旋转90°",
+      btn_brick_off: "交错堆码（偶数层90°翻转）预览：OFF", btn_brick_on: "交错堆码（偶数层90°翻转）预览：ON",
+      sec_checklist: "装箱完成勾选清单", btn_copy: "复制装箱摘要", btn_print: "打印/PDF装箱单",
+      btn_share_result: "分享给有需要的同事",
+      disclaimer_text: "*免责声明：本工具计算结果仅供参考，不保证实际集装箱误差、货物稳固性与安全性。",
+      sec_save: "3. 保存常用组合（本地）", lbl_save_name: "保存名称", ph_save_name: "输入名称保存",
+      btn_save: "保存当前设置", btn_load: "读取", btn_del: "删除",
+      art_h2_1: "关于本免费托盘与集装箱装箱计算器",
+      art_p_1: "无需注册即可在浏览器中快速计算20ft、40ft集装箱及各种托盘的纸箱装载量，提供清晰的2D排布图与CBM体积计算。",
+      art_h3_logic: "核心逻辑与安全设计",
+      art_li_1: "自动对比正常、旋转90°、混合（Split）三种方案。",
+      art_li_2: "切换为集装箱/货车时自动将托盘厚度与悬伸重置为0。",
+      art_li_3: "超重自动限制层数，横放纸箱时显示醒目警告。",
+      art_li_4: "支持一键打印干净的现场装箱指导单。",
+      art_h2_faq: "常见问题 (FAQ)",
+      faq_q1: "Q. 数据会上传服务器吗？", faq_a1: "不会，全部在浏览器本地LocalStorage运行。",
+      faq_q2: "Q. 什么是集装箱有效高度？", faq_a2: "采用更安全的门框高度（20ft/40ft为2280mm，40ft HC为2585mm）。",
+      faq_q3: "Q. 支持inch/lb换算吗？", faq_a3: "支持，会自动并排显示mm/kg/CBM换算值。",
+      bookmark_hint: "建议收藏本页或添加到主屏幕以便随时使用。",
+      footer_disclaimer: "*结果仅供参考，请以现场实际装载为准。",
+      privacy_link: "隐私政策", footer_copy: "© 2026 Pallet & Container Load Calc Lite",
+      p_jp_std: "日本标准托盘", p_fba: "Amazon FBA标准", p_eur: "欧标托盘(EUR)", p_us: "美标托盘(US)",
+      p_c20: "20ft集装箱", p_c40: "40ft集装箱", p_c40hc: "40ft HC高柜",
+      p_kei: "微型厢货", p_t2: "2t货车", p_t4: "4t货车", p_custom: "自定义",
+      note_fba: "*请以最新Amazon FBA规则为准。",
+      note_c20: "*已应用门框有效高2280mm（内高2393mm），托盘厚度与悬伸已归零。",
+      note_c40: "*已应用门框有效高2280mm（内高2393mm），托盘厚度与悬伸已归零。",
+      note_c40hc: "*已应用门框有效高2585mm（内高2698mm），托盘厚度与悬伸已归零。",
+      err_no_fit: "纸箱大于容器尺寸，无法装入。", err_invalid: "请输入大于0的长度、宽度和高度。",
+      warn_wt_limit: "已因最大载重限制层数", warn_side_on: "*警告：此方案需将纸箱横放",
+      warn_max_layer: "已受最大层数限制", method_normal: "正常", method_rotated: "旋转90°", method_split: "混合(Split)",
+      unit_boxes: "箱", unit_layers: "层", unit_pallets: "托/柜",
+      partial_fmt: "满载 {full} ＋ 尾数 1（{rem}箱 / {remLayers}层 / 高约{remH} / 重约{remW}）",
+      full_only_fmt: "满载 {full}（无尾数）", dead_space: "余量",
+      brick_warn: "*偶数层旋转90°后每层箱数从 {a} 变为 {b}。", brick_same: "奇偶层箱数相同（{a}箱），可交错堆码。",
+      msg_copied: "已复制", msg_saved: "已保存", msg_loaded: "已读取", msg_deleted: "已删除",
+      msg_shared: "分享链接已复制", msg_no_saved: "暂无保存的组合。", msg_enter_name: "请输入名称",
+      chk_layer: "层", chk_pallet: "托/台",
+      share_text: "免费托盘与20ft/40ft集装箱装箱计算器！支持2D排布图、CBM和限重。",
+      preset_reset_toast: "已将托盘厚度与悬伸重置为0以防误算"
+    },
+    ko: {
+      page_title: "팔레트 & 컨테이너 적재 시뮬레이터 v2 | 무료 무가입 적재 계산기",
+      meta_desc: "팔레트와 20ft/40ft 컨테이너에 박스가 몇 개 실리는지 회원가입 없이 바로 계산하는 무료 웹 도구. 2D 배치도, CBM, 중량 제한 및 인쇄 지원.",
+      app_title: "팔레트 & 컨테이너 적재 시뮬레이터 v2",
+      app_subtitle: "무가입·완전 무료 브라우저 적재 계산기 (2D 배치도·CBM·중량 제한)",
+      btn_share: "공유",
+      sec_input: "1. 적재 공간 및 박스 치수 입력", auto_calc_hint: "*입력 시 자동 계산",
+      btn_sample: "샘플 불러오기", btn_clear: "초기화", undo_msg: "입력이 초기화되었습니다.", btn_undo: "되돌리기",
+      lbl_dim_unit: "치수 단위", lbl_wt_unit: "중량 단위",
+      sec_presets: "프리셋 (원탭 적용)", sec_container: "팔레트 / 컨테이너 / 트럭 내측 치수",
+      lbl_c_len: "길이 (L)", lbl_c_wid: "폭 (W)", lbl_c_hei: "최대 높이 (H)",
+      lbl_c_maxwt: "최대 적재중량 (선택)", ph_optional_wt: "비워두면 무제한",
+      lbl_p_thick: "팔레트 높이 (선택)", lbl_p_wt: "팔레트 자체중량 (선택)",
+      lbl_over_len: "돌출 허용 L (선택)", lbl_over_wid: "돌출 허용 W (선택)",
+      sec_box: "박스(카톤) 외측 치수·중량·수량",
+      lbl_b_len: "박스 길이 (L)", lbl_b_wid: "박스 폭 (W)", lbl_b_hei: "박스 높이 (H)",
+      lbl_b_wt: "박스당 중량 (선택)", lbl_b_qty: "총 박스 수 (선택)", ph_total_qty: "잔여 팔레트 계산용",
+      lbl_clearance: "박스 간격/팽창 여유", lbl_max_layers: "최대 단수 제한 (선택)", ph_max_layers: "붕괴 방지",
+      lbl_allow_rotate: "가로·세로 90° 회전 허용", lbl_keep_upright: "상하 고정(옆으로 눕히지 않음)",
+      sec_result: "2. 적재 시뮬레이션 결과",
+      kpi_total_per: "1대당 최대 적재 수", kpi_per_layer: "1단 박스 수", kpi_layers: "적재 단수",
+      kpi_efficiency: "적재 효율(용적률)", kpi_weight: "총 중량(화물+팔레트)", kpi_pallets: "필요 팔레트/대수",
+      lbl_2d_view: "2D 상면 배치도 (1단 기준)", leg_normal: "기본 방향", leg_rotated: "90° 회전",
+      btn_brick_off: "벽돌 쌓기(짝수단 90° 반전) 미리보기: OFF", btn_brick_on: "벽돌 쌓기(짝수단 90° 반전) 미리보기: ON",
+      sec_checklist: "작업 완료 체크리스트", btn_copy: "적재 요약 복사", btn_print: "인쇄 / PDF 지시서",
+      btn_share_result: "동료에게 이 도구 공유하기",
+      disclaimer_text: "*면책조항: 계산 결과는 참고용이며 실제 컨테이너 오차, 안전성 및 적재 결과를 보장하지 않습니다.",
+      sec_save: "3. 자주 쓰는 조합 저장 (브라우저)", lbl_save_name: "저장 이름", ph_save_name: "이름 입력 후 저장",
+      btn_save: "현재 조건 저장", btn_load: "불러오기", btn_del: "삭제",
+      art_h2_1: "무료 팔레트 및 컨테이너 적재 계산기 안내",
+      art_p_1: "가입 없이 브라우저에서 20ft/40ft 컨테이너와 팔레트 적재량을 즉시 계산하고 2D 배치도와 CBM을 확인할 수 있습니다.",
+      art_h3_logic: "핵심 기능 및 안전 설계",
+      art_li_1: "기본·90° 회전·혼합(Split) 배치를 자동 비교하여 최적화합니다.",
+      art_li_2: "컨테이너/트럭 선택 시 팔레트 높이와 돌출값을 자동으로 0으로 초기화합니다.",
+      art_li_3: "중량 초과 시 단수 자동 제한 및 박스 눕힘 경고를 표시합니다.",
+      art_li_4: "광고와 버튼을 숨긴 현장용 인쇄 레이아웃을 지원합니다.",
+      art_h2_faq: "자주 묻는 질문 (FAQ)",
+      faq_q1: "Q. 데이터가 외부 서버로 전송되나요?", faq_a1: "아니요. 모든 계산과 저장은 브라우저 LocalStorage에서만 이루어집니다.",
+      faq_q2: "Q. 컨테이너 유효 높이란 무엇인가요?", faq_a2: "입구 도어 프레임 기준 높이(20ft/40ft: 2280mm, 40ft HC: 2585mm)입니다.",
+      faq_q3: "Q. inch/lb 환산을 지원하나요?", faq_a3: "네, mm/kg/CBM 환산값이 자동으로 함께 표시됩니다.",
+      bookmark_hint: "자주 사용할 수 있도록 북마크나 홈 화면에 추가해 보세요.",
+      footer_disclaimer: "*계산 결과는 참고용 추정치입니다.",
+      privacy_link: "개인정보처리방침", footer_copy: "© 2026 Pallet & Container Load Calc Lite",
+      p_jp_std: "일본 표준 팔레트", p_fba: "Amazon FBA 표준", p_eur: "EUR 팔레트", p_us: "US 팔레트",
+      p_c20: "20ft 컨테이너", p_c40: "40ft 컨테이너", p_c40hc: "40ft HC 컨테이너",
+      p_kei: "경밴 (표준)", p_t2: "2t 트럭", p_t4: "4t 트럭", p_custom: "사용자 지정",
+      note_fba: "*최신 FBA 규정을 확인 후 필요시 조정하세요.",
+      note_c20: "*도어 프레임 높이 2280mm 적용(내부 2393mm). 팔레트 높이·돌출 0으로 초기화됨.",
+      note_c40: "*도어 프레임 높이 2280mm 적용(내부 2393mm). 팔레트 높이·돌출 0으로 초기화됨.",
+      note_c40hc: "*도어 프레임 높이 2585mm 적용(내부 2698mm). 팔레트 높이·돌출 0으로 초기화됨.",
+      err_no_fit: "박스가 적재 공간보다 커서 1개도 실을 수 없습니다.", err_invalid: "길이와 폭, 높이에 0보다 큰 숫자를 입력하세요.",
+      warn_wt_limit: "최대 중량 제한으로 단수를 조정했습니다", warn_side_on: "*경고: 박스를 옆으로 눕히는 배치입니다",
+      warn_max_layer: "지정한 최대 단수로 제한되었습니다", method_normal: "기본", method_rotated: "90° 회전", method_split: "혼합(Split)",
+      unit_boxes: "박스", unit_layers: "단", unit_pallets: "대",
+      partial_fmt: "만재 {full} ＋ 잔여 1 ({rem}박스 / {remLayers}단 / 높이 약{remH} / 중량 약{remW})",
+      full_only_fmt: "만재 {full} (잔여 없음)", dead_space: "여유",
+      brick_warn: "*짝수단을 90° 반전하면 1단 박스 수가 {a}개 → {b}개로 변경됩니다.", brick_same: "홀수/짝수단 동일 ({a}박스). 벽돌 쌓기 가능.",
+      msg_copied: "복사되었습니다", msg_saved: "저장되었습니다", msg_loaded: "불러왔습니다", msg_deleted: "삭제되었습니다",
+      msg_shared: "공유 링크가 복사되었습니다", msg_no_saved: "저장된 조합이 없습니다.", msg_enter_name: "이름을 입력하세요",
+      chk_layer: "단", chk_pallet: "대",
+      share_text: "무료 팔레트 & 20ft/40ft 컨테이너 적재 계산기! 2D 배치도·CBM·중량 제한 지원.",
+      preset_reset_toast: "오계산 방지를 위해 팔레트 높이·돌출을 0으로 초기화했습니다"
+    },
+    es: {
+      page_title: "Pallet & Container Load Calc Lite v2 | Calculadora Gratuita de Carga",
+      meta_desc: "Calculadora gratuita en línea para palets y contenedores de 20ft y 40ft sin registro. Calcula cuántas cajas caben, CBM, límite de peso y vista 2D.",
+      app_title: "Pallet & Container Load Calc Lite v2",
+      app_subtitle: "Optimizador gratuito de carga de palets y contenedores (Sin registro, 2D, CBM)",
+      btn_share: "Compartir",
+      sec_input: "1. Dimensiones del contenedor y de la caja", auto_calc_hint: "*Cálculo automático",
+      btn_sample: "Cargar ejemplo", btn_clear: "Limpiar", undo_msg: "Datos borrados.", btn_undo: "Deshacer",
+      lbl_dim_unit: "Unidad de medida", lbl_wt_unit: "Unidad de peso",
+      sec_presets: "Ajustes rápidos", sec_container: "Dimensiones internas del palet / contenedor",
+      lbl_c_len: "Largo (L)", lbl_c_wid: "Ancho (W)", lbl_c_hei: "Altura máx (H)",
+      lbl_c_maxwt: "Carga máx (Opcional)", ph_optional_wt: "Vacío = Ilimitado",
+      lbl_p_thick: "Altura del palet (Opcional)", lbl_p_wt: "Peso del palet (Opcional)",
+      lbl_over_len: "Voladizo L (Opcional)", lbl_over_wid: "Voladizo W (Opcional)",
+      sec_box: "Dimensiones exteriores de la caja",
+      lbl_b_len: "Largo caja (L)", lbl_b_wid: "Ancho caja (W)", lbl_b_hei: "Alto caja (H)",
+      lbl_b_wt: "Peso por caja (Opcional)", lbl_b_qty: "Total cajas (Opcional)", ph_total_qty: "Para cálculo parcial",
+      lbl_clearance: "Holgura / abultamiento", lbl_max_layers: "Capas máx (Opcional)", ph_max_layers: "Límite seguridad",
+      lbl_allow_rotate: "Permitir rotación 90°", lbl_keep_upright: "Mantener vertical (Este lado arriba)",
+      sec_result: "2. Resultados de la simulación",
+      kpi_total_per: "Máx cajas por carga", kpi_per_layer: "Cajas por capa", kpi_layers: "Capas",
+      kpi_efficiency: "Eficiencia de volumen", kpi_weight: "Peso total (Carga + Palet)", kpi_pallets: "Unidades necesarias",
+      lbl_2d_view: "Vista superior 2D (por capa)", leg_normal: "Normal", leg_rotated: "Rotado 90°",
+      btn_brick_off: "Vista trabada (capas pares 90°): OFF", btn_brick_on: "Vista trabada (capas pares 90°): ON",
+      sec_checklist: "Lista de verificación de carga", btn_copy: "Copiar resumen", btn_print: "Imprimir / PDF",
+      btn_share_result: "Compartir esta herramienta",
+      disclaimer_text: "*Aviso: Todos los resultados son estimaciones. No se garantiza la precisión exacta ni la seguridad de la estiba.",
+      sec_save: "3. Guardar combinaciones (Local)", lbl_save_name: "Nombre", ph_save_name: "Escribe un nombre",
+      btn_save: "Guardar", btn_load: "Cargar", btn_del: "Eliminar",
+      art_h2_1: "Acerca de esta calculadora gratuita de palets y contenedores",
+      art_p_1: "Calcula rápidamente cuántas cajas caben en un palet o contenedor de 20ft/40ft sin registro desde tu navegador.",
+      art_h3_logic: "Funciones principales",
+      art_li_1: "Compara automáticamente orientación Normal, Rotada 90° y Mixta (Split).",
+      art_li_2: "Al cambiar a contenedor o camión, la altura y voladizo del palet se reinician a 0.",
+      art_li_3: "Alerta automática por límite de peso y si se colocan cajas de lado.",
+      art_li_4: "Impresión limpia para hojas de carga de almacén.",
+      art_h2_faq: "Preguntas frecuentes (FAQ)",
+      faq_q1: "Q. ¿Se envían mis datos a un servidor?", faq_a1: "No, todo funciona localmente en tu navegador (LocalStorage).",
+      faq_q2: "Q. ¿Qué es la altura efectiva del contenedor?", faq_a2: "Usamos la altura del marco de puerta (2280mm en 20ft/40ft, 2585mm en 40ft HC).",
+      faq_q3: "Q. ¿Muestra conversión de inch/lb?", faq_a3: "Sí, añade automáticamente mm, kg y CBM.",
+      bookmark_hint: "Guarda esta página en favoritos para acceder rápidamente.",
+      footer_disclaimer: "*Los resultados son estimaciones orientativas.",
+      privacy_link: "Política de privacidad", footer_copy: "© 2026 Pallet & Container Load Calc Lite",
+      p_jp_std: "Palet Estándar JP", p_fba: "Estándar Amazon FBA", p_eur: "Palet EUR", p_us: "Palet US",
+      p_c20: "Contenedor 20ft", p_c40: "Contenedor 40ft", p_c40hc: "Contenedor 40ft HC",
+      p_kei: "Furgoneta Kei", p_t2: "Camión 2t", p_t4: "Camión 4t", p_custom: "Personalizado",
+      note_fba: "*Verifica las reglas actuales de FBA antes de enviar.",
+      note_c20: "*Altura de puerta 2280mm (interior 2393mm). Palet/voladizo reiniciados a 0.",
+      note_c40: "*Altura de puerta 2280mm (interior 2393mm). Palet/voladizo reiniciados a 0.",
+      note_c40hc: "*Altura de puerta 2585mm (interior 2698mm). Palet/voladizo reiniciados a 0.",
+      err_no_fit: "La caja es demasiado grande para el contenedor.", err_invalid: "Introduce valores mayores que 0.",
+      warn_wt_limit: "Capas limitadas por peso máximo", warn_side_on: "*Aviso: Esta vista coloca las cajas de lado",
+      warn_max_layer: "Limitado por máximo de capas", method_normal: "Normal", method_rotated: "Rotado 90°", method_split: "Mixto (Split)",
+      unit_boxes: "cajas", unit_layers: "capas", unit_pallets: "uds",
+      partial_fmt: "Llenos: {full} + Parcial: 1 ({rem} cajas / {remLayers} capas / Alt: ~{remH} / Peso: ~{remW})",
+      full_only_fmt: "Llenos: {full} (sin parcial)", dead_space: "Margen",
+      brick_warn: "*Al girar capas pares 90°, la cantidad cambia de {a} a {b}.", brick_same: "Misma cantidad ({a} cajas) en todas las capas.",
+      msg_copied: "Copiado", msg_saved: "Guardado", msg_loaded: "Cargado", msg_deleted: "Eliminado",
+      msg_shared: "Enlace copiado", msg_no_saved: "Sin combinaciones guardadas.", msg_enter_name: "Introduce un nombre",
+      chk_layer: "Capa", chk_pallet: "Ud",
+      share_text: "¡Calculadora gratuita de carga de palets y contenedores 20ft/40ft sin registro!",
+      preset_reset_toast: "Altura y voladizo del palet reiniciados a 0"
+    },
+    pt: {
+      page_title: "Pallet & Container Load Calc Lite v2 | Calculadora Gratuita de Carga",
+      meta_desc: "Calculadora gratuita online para paletes e contêineres 20ft/40ft sem cadastro. Veja quantas caixas cabem, CBM, peso e layout 2D.",
+      app_title: "Pallet & Container Load Calc Lite v2",
+      app_subtitle: "Otimizador gratuito de paletização e contêineres (Sem cadastro, 2D, CBM)",
+      btn_share: "Compartilhar",
+      sec_input: "1. Dimensões do contêiner e da caixa", auto_calc_hint: "*Cálculo automático",
+      btn_sample: "Carregar exemplo", btn_clear: "Limpar", undo_msg: "Campos limpos.", btn_undo: "Desfazer",
+      lbl_dim_unit: "Unidade de medida", lbl_wt_unit: "Unidade de peso",
+      sec_presets: "Predefinições rápidas", sec_container: "Dimensões internas do palete / contêiner",
+      lbl_c_len: "Comprimento (L)", lbl_c_wid: "Largura (W)", lbl_c_hei: "Altura máx (H)",
+      lbl_c_maxwt: "Carga máx (Opcional)", ph_optional_wt: "Vazio = Ilimitado",
+      lbl_p_thick: "Altura do palete (Opcional)", lbl_p_wt: "Peso do palete (Opcional)",
+      lbl_over_len: "Balanço L (Opcional)", lbl_over_wid: "Balanço W (Opcional)",
+      sec_box: "Dimensões externas da caixa",
+      lbl_b_len: "Comprimento (L)", lbl_b_wid: "Largura (W)", lbl_b_hei: "Altura (H)",
+      lbl_b_wt: "Peso por caixa (Opcional)", lbl_b_qty: "Total caixas (Opcional)", ph_total_qty: "Para cálculo parcial",
+      lbl_clearance: "Folga entre caixas", lbl_max_layers: "Camadas máx (Opcional)", ph_max_layers: "Limite segurança",
+      lbl_allow_rotate: "Permitir rotação 90°", lbl_keep_upright: "Manter na vertical (Este lado p/ cima)",
+      sec_result: "2. Resultados da simulação",
+      kpi_total_per: "Máx caixas por carga", kpi_per_layer: "Caixas por camada", kpi_layers: "Camadas",
+      kpi_efficiency: "Eficiência de volume", kpi_weight: "Peso total (Carga + Palete)", kpi_pallets: "Unidades necessárias",
+      lbl_2d_view: "Layout 2D superior (por camada)", leg_normal: "Normal", leg_rotated: "Rotacionado 90°",
+      btn_brick_off: "Vista intercalada (camadas pares 90°): OFF", btn_brick_on: "Vista intercalada (camadas pares 90°): ON",
+      sec_checklist: "Checklist de carregamento", btn_copy: "Copiar resumo", btn_print: "Imprimir / PDF",
+      btn_share_result: "Compartilhar esta ferramenta",
+      disclaimer_text: "*Aviso: Todos os cálculos são estimativas. Não garantimos tolerâncias reais ou segurança do carregamento.",
+      sec_save: "3. Salvar combinações (Local)", lbl_save_name: "Nome", ph_save_name: "Digite um nome",
+      btn_save: "Salvar", btn_load: "Carregar", btn_del: "Excluir",
+      art_h2_1: "Sobre esta calculadora gratuita de paletes e contêineres",
+      art_p_1: "Calcule rapidamente quantas caixas cabem em um palete ou contêiner 20ft/40ft sem cadastro direto no navegador.",
+      art_h3_logic: "Principais recursos",
+      art_li_1: "Compara Normal, Rotacionado 90° e Misto (Split) automaticamente.",
+      art_li_2: "Zera altura e balanço do palete ao mudar para contêiner ou caminhão.",
+      art_li_3: "Alerta automático de limite de peso e caixas deitadas.",
+      art_li_4: "Impressão limpa para folha de carregamento.",
+      art_h2_faq: "Perguntas frequentes (FAQ)",
+      faq_q1: "Q. Meus dados são enviados para servidor?", faq_a1: "Não, tudo fica salvo localmente no navegador (LocalStorage).",
+      faq_q2: "Q. O que é a altura efetiva do contêiner?", faq_a2: "Altura da porta (2280mm em 20ft/40ft, 2585mm em 40ft HC).",
+      faq_q3: "Q. Converte inch/lb?", faq_a3: "Sim, mostra automaticamente mm, kg e CBM.",
+      bookmark_hint: "Adicione aos favoritos para acesso rápido.",
+      footer_disclaimer: "*Resultados são apenas estimativas.",
+      privacy_link: "Política de privacidade", footer_copy: "© 2026 Pallet & Container Load Calc Lite",
+      p_jp_std: "Palete Padrão JP", p_fba: "Padrão Amazon FBA", p_eur: "Palete EUR", p_us: "Palete US",
+      p_c20: "Contêiner 20ft", p_c40: "Contêiner 40ft", p_c40hc: "Contêiner 40ft HC",
+      p_kei: "Van Kei", p_t2: "Caminhão 2t", p_t4: "Caminhão 4t", p_custom: "Personalizado",
+      note_fba: "*Verifique as regras atuais da Amazon FBA.",
+      note_c20: "*Altura da porta 2280mm (interior 2393mm). Palete/balanço zerados.",
+      note_c40: "*Altura da porta 2280mm (interior 2393mm). Palete/balanço zerados.",
+      note_c40hc: "*Altura da porta 2585mm (interior 2698mm). Palete/balanço zerados.",
+      err_no_fit: "A caixa é maior que o contêiner.", err_invalid: "Insira valores maiores que 0.",
+      warn_wt_limit: "Camadas limitadas pelo peso máximo", warn_side_on: "*Aviso: Este layout deita as caixas",
+      warn_max_layer: "Limitado pelo máximo de camadas", method_normal: "Normal", method_rotated: "Rotacionado 90°", method_split: "Misto (Split)",
+      unit_boxes: "caixas", unit_layers: "camadas", unit_pallets: "un",
+      partial_fmt: "Cheios: {full} + Parcial: 1 ({rem} caixas / {remLayers} camadas / Alt: ~{remH} / Peso: ~{remW})",
+      full_only_fmt: "Cheios: {full} (sem parcial)", dead_space: "Margem",
+      brick_warn: "*Virar camadas pares 90° muda a contagem de {a} para {b}.", brick_same: "Mesma contagem ({a} caixas) em todas as camadas.",
+      msg_copied: "Copiado", msg_saved: "Salvo", msg_loaded: "Carregado", msg_deleted: "Excluído",
+      msg_shared: "Link copiado", msg_no_saved: "Nenhuma combinação salva.", msg_enter_name: "Digite um nome",
+      chk_layer: "Camada", chk_pallet: "Un",
+      share_text: "Calculadora gratuita de carga para paletes e contêineres 20ft/40ft sem cadastro!",
+      preset_reset_toast: "Altura e balanço do palete zerados"
+    },
+    fr: {
+      page_title: "Pallet & Container Load Calc Lite v2 | Calculateur de Chargement Gratuit",
+      meta_desc: "Calculateur gratuit de chargement pour palettes et conteneurs 20ft/40ft sans inscription. Plan 2D, CBM et limite de poids.",
+      app_title: "Pallet & Container Load Calc Lite v2",
+      app_subtitle: "Optimiseur gratuit de palettisation et conteneur (Sans inscription, 2D, CBM)",
+      btn_share: "Partager",
+      sec_input: "1. Dimensions du conteneur et des cartons", auto_calc_hint: "*Calcul automatique",
+      btn_sample: "Exemple", btn_clear: "Effacer", undo_msg: "Champs effacés.", btn_undo: "Annuler",
+      lbl_dim_unit: "Unité de mesure", lbl_wt_unit: "Unité de poids",
+      sec_presets: "Préréglages rapides", sec_container: "Dimensions internes palette / conteneur",
+      lbl_c_len: "Longueur (L)", lbl_c_wid: "Largeur (W)", lbl_c_hei: "Hauteur max (H)",
+      lbl_c_maxwt: "Charge max (Optionnel)", ph_optional_wt: "Vide = Illimité",
+      lbl_p_thick: "Hauteur palette (Optionnel)", lbl_p_wt: "Poids palette (Optionnel)",
+      lbl_over_len: "Débord L (Optionnel)", lbl_over_wid: "Débord W (Optionnel)",
+      sec_box: "Dimensions extérieures du carton",
+      lbl_b_len: "Longueur (L)", lbl_b_wid: "Largeur (W)", lbl_b_hei: "Hauteur (H)",
+      lbl_b_wt: "Poids / carton (Optionnel)", lbl_b_qty: "Total cartons (Optionnel)", ph_total_qty: "Pour palette partielle",
+      lbl_clearance: "Marge / jeu cartons", lbl_max_layers: "Couches max (Optionnel)", ph_max_layers: "Limite sécurité",
+      lbl_allow_rotate: "Autoriser rotation 90°", lbl_keep_upright: "Haut/Bas fixe",
+      sec_result: "2. Résultats de la simulation",
+      kpi_total_per: "Max cartons / unité", kpi_per_layer: "Cartons / couche", kpi_layers: "Couches",
+      kpi_efficiency: "Efficacité volume", kpi_weight: "Poids total (Fret + Palette)", kpi_pallets: "Unités requises",
+      lbl_2d_view: "Vue 2D dessus (par couche)", leg_normal: "Normal", leg_rotated: "Pivoté 90°",
+      btn_brick_off: "Aperçu croisé (couches paires 90°) : OFF", btn_brick_on: "Aperçu croisé (couches paires 90°) : ON",
+      sec_checklist: "Liste de contrôle de chargement", btn_copy: "Copier le résumé", btn_print: "Imprimer / PDF",
+      btn_share_result: "Partager cet outil",
+      disclaimer_text: "*Avertissement : Les résultats sont des estimations indicatives sans garantie de sécurité ou de tolérances réelles.",
+      sec_save: "3. Sauvegarder les configurations (Local)", lbl_save_name: "Nom", ph_save_name: "Entrer un nom",
+      btn_save: "Sauvegarder", btn_load: "Charger", btn_del: "Supprimer",
+      art_h2_1: "À propos de ce calculateur gratuit de palettes et conteneurs",
+      art_p_1: "Estimez instantanément le nombre de cartons par palette ou conteneur 20ft/40ft sans inscription dans votre navigateur.",
+      art_h3_logic: "Fonctions clés",
+      art_li_1: "Compare automatiquement Normal, Pivoté 90° et Mixte (Split).",
+      art_li_2: "Réinitialise la hauteur et le débord palette à 0 pour les conteneurs et camions.",
+      art_li_3: "Alertes automatiques de poids max et de cartons couchés.",
+      art_li_4: "Impression propre pour fiche de chargement.",
+      art_h2_faq: "Questions fréquentes (FAQ)",
+      faq_q1: "Q. Mes données sont-elles envoyées ?", faq_a1: "Non, tout reste en local dans votre navigateur (LocalStorage).",
+      faq_q2: "Q. Qu'est-ce que la hauteur effective ?", faq_a2: "Hauteur de porte (2280mm pour 20ft/40ft, 2585mm pour 40ft HC).",
+      faq_q3: "Q. Conversion inch/lb incluse ?", faq_a3: "Oui, affiche automatiquement mm, kg et CBM.",
+      bookmark_hint: "Ajoutez cette page aux favoris pour un accès rapide.",
+      footer_disclaimer: "*Les résultats sont fournis à titre indicatif.",
+      privacy_link: "Politique de confidentialité", footer_copy: "© 2026 Pallet & Container Load Calc Lite",
+      p_jp_std: "Palette JP Standard", p_fba: "Standard Amazon FBA", p_eur: "Palette EUR", p_us: "Palette US",
+      p_c20: "Conteneur 20ft", p_c40: "Conteneur 40ft", p_c40hc: "Conteneur 40ft HC",
+      p_kei: "Fourgon Kei", p_t2: "Camion 2t", p_t4: "Camion 4t", p_custom: "Personnalisé",
+      note_fba: "*Vérifiez les règles FBA en vigueur.",
+      note_c20: "*Hauteur porte 2280mm (intérieur 2393mm). Palette/débord mis à 0.",
+      note_c40: "*Hauteur porte 2280mm (intérieur 2393mm). Palette/débord mis à 0.",
+      note_c40hc: "*Hauteur porte 2585mm (intérieur 2698mm). Palette/débord mis à 0.",
+      err_no_fit: "Le carton est plus grand que le conteneur.", err_invalid: "Entrez des valeurs supérieures à 0.",
+      warn_wt_limit: "Couches limitées par le poids max", warn_side_on: "*Attention : cartons couchés sur le côté",
+      warn_max_layer: "Limité par le nombre max de couches", method_normal: "Normal", method_rotated: "Pivoté 90°", method_split: "Mixte (Split)",
+      unit_boxes: "cartons", unit_layers: "couches", unit_pallets: "unités",
+      partial_fmt: "Pleins : {full} + Partiel : 1 ({rem} cartons / {remLayers} couches / H : ~{remH} / Poids : ~{remW})",
+      full_only_fmt: "Pleins : {full} (aucun partiel)", dead_space: "Marge",
+      brick_warn: "*Pivoter les couches paires change le total de {a} à {b}.", brick_same: "Même nombre ({a} cartons) sur chaque couche.",
+      msg_copied: "Copié", msg_saved: "Sauvegardé", msg_loaded: "Chargé", msg_deleted: "Supprimé",
+      msg_shared: "Lien copié", msg_no_saved: "Aucune configuration sauvegardée.", msg_enter_name: "Entrez un nom",
+      chk_layer: "Couche", chk_pallet: "Unité",
+      share_text: "Calculateur gratuit de chargement palettes et conteneurs 20ft/40ft sans inscription !",
+      preset_reset_toast: "Hauteur et débord palette réinitialisés à 0"
+    },
+    de: {
+      page_title: "Pallet & Container Load Calc Lite v2 | Kostenloser Ladungsrechner",
+      meta_desc: "Kostenloser Online-Rechner für Paletten und 20ft/40ft-Container ohne Anmeldung. 2D-Layout, CBM und Gewichtslimit sofort prüfen.",
+      app_title: "Pallet & Container Load Calc Lite v2",
+      app_subtitle: "Kostenloser Paletten- & Container-Optimierer (Ohne Anmeldung, 2D, CBM)",
+      btn_share: "Teilen",
+      sec_input: "1. Container- & Kartonmaße eingeben", auto_calc_hint: "*Automatische Berechnung",
+      btn_sample: "Beispiel laden", btn_clear: "Leeren", undo_msg: "Eingaben gelöscht.", btn_undo: "Rückgängig",
+      lbl_dim_unit: "Maßeinheit", lbl_wt_unit: "Gewichtseinheit",
+      sec_presets: "Schnellvorlagen", sec_container: "Innenmaße Palette / Container / LKW",
+      lbl_c_len: "Länge (L)", lbl_c_wid: "Breite (W)", lbl_c_hei: "Max. Höhe (H)",
+      lbl_c_maxwt: "Max. Nutzlast (Optional)", ph_optional_wt: "Leer = Unbegrenzt",
+      lbl_p_thick: "Palettenhöhe (Optional)", lbl_p_wt: "Palettengewicht (Optional)",
+      lbl_over_len: "Überstand L (Optional)", lbl_over_wid: "Überstand W (Optional)",
+      sec_box: "Außenmaße Karton",
+      lbl_b_len: "Kartonlänge (L)", lbl_b_wid: "Kartonbreite (W)", lbl_b_hei: "Kartonhöhe (H)",
+      lbl_b_wt: "Gewicht / Karton (Optional)", lbl_b_qty: "Gesamtanzahl (Optional)", ph_total_qty: "Für Restpalette",
+      lbl_clearance: "Abstand / Puffer", lbl_max_layers: "Max. Lagen (Optional)", ph_max_layers: "Sicherheitslimit",
+      lbl_allow_rotate: "90°-Drehung erlauben", lbl_keep_upright: "Oben/Unten fixieren",
+      sec_result: "2. Berechnungsergebnis",
+      kpi_total_per: "Max. Kartons / Einheit", kpi_per_layer: "Kartons / Lage", kpi_layers: "Lagen",
+      kpi_efficiency: "Raumnutzung", kpi_weight: "Gesamtgewicht (Ware + Palette)", kpi_pallets: "Benötigte Einheiten",
+      lbl_2d_view: "2D-Draufsicht (pro Lage)", leg_normal: "Normal", leg_rotated: "90° gedreht",
+      btn_brick_off: "Verbund-Vorschau (gerade Lagen 90°): AUS", btn_brick_on: "Verbund-Vorschau (gerade Lagen 90°): AN",
+      sec_checklist: "Verlade-Checkliste", btn_copy: "Zusammenfassung kopieren", btn_print: "Drucken / PDF",
+      btn_share_result: "Dieses Tool teilen",
+      disclaimer_text: "*Hinweis: Alle Ergebnisse sind Schätzwerte. Keine Gewähr für reale Containermaße, Ladungssicherheit oder Schäden.",
+      sec_save: "3. Vorlagen speichern (Lokal)", lbl_save_name: "Name", ph_save_name: "Namen eingeben",
+      btn_save: "Speichern", btn_load: "Laden", btn_del: "Löschen",
+      art_h2_1: "Über diesen kostenlosen Paletten- & Containerrechner",
+      art_p_1: "Berechnen Sie ohne Anmeldung direkt im Browser, wie viele Kartons auf eine Palette oder in einen 20ft/40ft-Container passen.",
+      art_h3_logic: "Funktionen & Sicherheit",
+      art_li_1: "Vergleicht automatisch Normal, 90° gedreht und Gemischt (Split).",
+      art_li_2: "Setzt Palettenhöhe und Überstand bei Containern/LKWs automatisch auf 0.",
+      art_li_3: "Automatische Warnung bei Gewichtslimit und liegenden Kartons.",
+      art_li_4: "Saubere Druckansicht als Ladeliste.",
+      art_h2_faq: "Häufige Fragen (FAQ)",
+      faq_q1: "Q. Werden Daten hochgeladen?", faq_a1: "Nein, alles läuft lokal im Browser (LocalStorage).",
+      faq_q2: "Q. Was ist die effektive Containerhöhe?", faq_a2: "Türrahmenhöhe (2280mm bei 20ft/40ft, 2585mm bei 40ft HC).",
+      faq_q3: "Q. Gibt es inch/lb Umrechnung?", faq_a3: "Ja, mm, kg und CBM werden automatisch angezeigt.",
+      bookmark_hint: "Lesezeichen setzen für schnellen Zugriff im Lager.",
+      footer_disclaimer: "*Alle Angaben sind unverbindliche Richtwerte.",
+      privacy_link: "Datenschutz", footer_copy: "© 2026 Pallet & Container Load Calc Lite",
+      p_jp_std: "JP-Standardpalette", p_fba: "Amazon FBA Standard", p_eur: "EUR-Palette", p_us: "US-Palette",
+      p_c20: "20ft-Container", p_c40: "40ft-Container", p_c40hc: "40ft HC-Container",
+      p_kei: "Kei-Transporter", p_t2: "2t-LKW", p_t4: "4t-LKW", p_custom: "Benutzerdefiniert",
+      note_fba: "*Bitte aktuelle FBA-Vorgaben prüfen.",
+      note_c20: "*Türrahmenhöhe 2280mm (innen 2393mm). Palette/Überstand auf 0 gesetzt.",
+      note_c40: "*Türrahmenhöhe 2280mm (innen 2393mm). Palette/Überstand auf 0 gesetzt.",
+      note_c40hc: "*Türrahmenhöhe 2585mm (innen 2698mm). Palette/Überstand auf 0 gesetzt.",
+      err_no_fit: "Der Karton ist größer als der Laderaum.", err_invalid: "Bitte Werte größer als 0 eingeben.",
+      warn_wt_limit: "Lagen durch max. Gewicht begrenzt", warn_side_on: "*Warnung: Kartons liegen auf der Seite",
+      warn_max_layer: "Durch max. Lagen begrenzt", method_normal: "Normal", method_rotated: "90° gedreht", method_split: "Gemischt (Split)",
+      unit_boxes: "Kartons", unit_layers: "Lagen", unit_pallets: "Stk",
+      partial_fmt: "Voll: {full} + Rest: 1 ({rem} Kartons / {remLayers} Lagen / H: ~{remH} / Gew: ~{remW})",
+      full_only_fmt: "Voll: {full} (kein Rest)", dead_space: "Restmaß",
+      brick_warn: "*90°-Drehung gerader Lagen ändert die Anzahl von {a} auf {b}.", brick_same: "Gleiche Anzahl ({a} Kartons) je Lage.",
+      msg_copied: "Kopiert", msg_saved: "Gespeichert", msg_loaded: "Geladen", msg_deleted: "Gelöscht",
+      msg_shared: "Link kopiert", msg_no_saved: "Keine Vorlagen gespeichert.", msg_enter_name: "Bitte Namen eingeben",
+      chk_layer: "Lage", chk_pallet: "Einheit",
+      share_text: "Kostenloser Paletten- & 20ft/40ft-Container-Rechner ohne Anmeldung!",
+      preset_reset_toast: "Palettenhöhe & Überstand auf 0 zurückgesetzt"
+    }
+  };
+const STORAGE_STATE = "pallet_calc_v22_state";
+  const STORAGE_SAVED = "pallet_calc_v22_saved";
+  const STORAGE_LANG = "pallet_calc_v22_lang";
+
+  const DIM_TO_MM = { mm: 1, cm: 10, inch: 25.4, ft: 304.8 };
+  const WT_TO_KG = { kg: 1, lb: 0.45359237 };
+
+  let currentLang = "ja";
+  let activePreset = "jp_std";
+  let brickMode = false;
+  let lastSnapshot = null;
+  let lastResult = null;
+
+  const $ = id => document.getElementById(id);
+  const num = id => {
+    const v = parseFloat($(id).value);
+    return Number.isFinite(v) && v >= 0 ? v : 0;
+  };
+  const optNum = id => {
+    const raw = $(id).value.trim();
+    if (raw === "") return null;
+    const v = parseFloat(raw);
+    return Number.isFinite(v) && v >= 0 ? v : null;
+  };
+
+  function t(key, vars) {
+    let s = (I18N[currentLang] && I18N[currentLang][key]) || I18N.ja[key] || key;
+    if (vars) {
+      Object.keys(vars).forEach(k => { s = s.replaceAll("{" + k + "}", vars[k]); });
+    }
+    return s;
+  }
+
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function detectLang() {
+    const params = new URLSearchParams(window.location.search);
+    const urlLang = (params.get("lang") || "").toLowerCase().slice(0, 2);
+    if (I18N[urlLang]) return urlLang;
+    const saved = localStorage.getItem(STORAGE_LANG);
+    if (saved && saved !== "auto" && I18N[saved]) return saved;
+    const nav = (navigator.language || "ja").toLowerCase().slice(0, 2);
+    return I18N[nav] ? nav : "en";
+  }
+
+  function updateLanguage(selVal) {
+    if (selVal === "auto") {
+      localStorage.setItem(STORAGE_LANG, "auto");
+      const nav = (navigator.language || "ja").toLowerCase().slice(0, 2);
+      currentLang = I18N[nav] ? nav : "en";
+    } else if (I18N[selVal]) {
+      localStorage.setItem(STORAGE_LANG, selVal);
+      currentLang = selVal;
+    }
+    document.documentElement.lang = currentLang;
+    document.title = t("page_title");
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute("content", t("meta_desc"));
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+      el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
+    });
+    renderPresets();
+    updatePresetNote();
+    renderSavedList();
+    calculate();
+  }
+
+  function renderPresets() {
+    const grid = $("presetGrid");
+    grid.innerHTML = "";
+    const dimU = $("dimUnit").value;
+    const f = 1 / DIM_TO_MM[dimU];
+    PRESETS.forEach(p => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "preset-btn" + (activePreset === p.id ? " active" : "");
+      const sub = p.l ? `${Math.round(p.l * f * 10) / 10}×${Math.round(p.w * f * 10) / 10}×${Math.round(p.h * f * 10) / 10}${dimU}` : "";
+      btn.innerHTML = `<strong>${t(p.key)}</strong><span>${sub}</span>`;
+      btn.addEventListener("click", () => applyPreset(p));
+      grid.appendChild(btn);
+    });
+  }
+
+  function updatePresetNote() {
+    const p = PRESETS.find(x => x.id === activePreset);
+    const note = $("presetNote");
+    if (p && p.noteKey) {
+      note.textContent = t(p.noteKey);
+      note.classList.add("show");
+    } else {
+      note.classList.remove("show");
+    }
+  }
+
+  function applyPreset(p) {
+    activePreset = p.id;
+    const dimU = $("dimUnit").value;
+    const wtU = $("wtUnit").value;
+    const df = 1 / DIM_TO_MM[dimU];
+    const wf = 1 / WT_TO_KG[wtU];
+    const r = v => Math.round(v * 100) / 100;
+
+    if (p.l !== null) {
+      $("cLen").value = r(p.l * df);
+      $("cWid").value = r(p.w * df);
+      $("cHei").value = r(p.h * df);
+      $("cMaxWt").value = p.maxWt === "" ? "" : r(p.maxWt * wf);
+      if (p.type === "container" || p.type === "truck") {
+        $("pThick").value = 0;
+        $("pWt").value = 0;
+        $("overLen").value = 0;
+        $("overWid").value = 0;
+        showToast(t("preset_reset_toast"));
+      } else {
+        $("pThick").value = r(p.pThick * df);
+        $("pWt").value = r(p.pWt * wf);
+      }
+    }
+    renderPresets();
+    updatePresetNote();
+    saveState();
+    calculate();
+  }
+
+  function calcBest2D(effL, effW, bl, bw, clr, allowRot) {
+    const bL = bl + clr;
+    const bW = bw + clr;
+
+    const evalGrid = (l1, w1, l2, w2, label, isRot) => {
+      const nx = Math.floor((effL + clr) / l1);
+      const ny = Math.floor((effW + clr) / w1);
+      if (nx <= 0 || ny <= 0) return { count: 0, rects: [], nx: 0, ny: 0, remL: effL, remW: effW, method: label, isRot };
+      const rects = [];
+      for (let i = 0; i < nx; i++) {
+        for (let j = 0; j < ny; j++) {
+          rects.push({ x: i * l1, y: j * w1, w: l1 - clr, h: w1 - clr, rot: isRot });
+        }
+      }
+      const usedL = nx * l1 - clr;
+      const usedW = ny * w1 - clr;
+      return { count: nx * ny, rects, nx, ny, remL: Math.max(0, effL - usedL), remW: Math.max(0, effW - usedW), method: label, isRot };
+    };
+
+    const normal = evalGrid(bL, bW, bW, bL, "normal", false);
+    const rotated = allowRot ? evalGrid(bW, bL, bL, bW, "rotated", true) : { count: 0, rects: [], nx: 0, ny: 0, remL: effL, remW: effW, method: "rotated", isRot: true };
+
+    let best = normal.count >= rotated.count ? normal : rotated;
+
+    if (allowRot && Math.abs(bl - bw) > 0.01) {
+      const trySplit = (l1, w1, l2, w2, r1) => {
+        const nx1 = Math.floor((effL + clr) / l1);
+        const ny1 = Math.floor((effW + clr) / w1);
+        if (nx1 <= 0 || ny1 <= 0) return null;
+        const usedL = nx1 * l1;
+        const remL = effL - usedL;
+        const nx2 = remL >= (l2 - clr) ? Math.floor((remL + clr) / l2) : 0;
+        const ny2 = nx2 > 0 ? Math.floor((effW + clr) / w2) : 0;
+        const c1 = nx1 * ny1 + nx2 * ny2;
+
+        const usedW = ny1 * w1;
+        const remW = effW - usedW;
+        const ny3 = remW >= (w2 - clr) ? Math.floor((remW + clr) / w2) : 0;
+        const nx3 = ny3 > 0 ? Math.floor((effL + clr) / l2) : 0;
+        const c2 = nx1 * ny1 + nx3 * ny3;
+
+        if (c1 >= c2 && nx2 * ny2 > 0) {
+          const rects = [];
+          for (let i = 0; i < nx1; i++) for (let j = 0; j < ny1; j++) rects.push({ x: i * l1, y: j * w1, w: l1 - clr, h: w1 - clr, rot: r1 });
+          for (let i = 0; i < nx2; i++) for (let j = 0; j < ny2; j++) rects.push({ x: usedL + i * l2, y: j * w2, w: l2 - clr, h: w2 - clr, rot: !r1 });
+          return { count: c1, rects, nx: nx1, ny: ny1, remL: Math.max(0, effL - (usedL + nx2 * l2 - clr)), remW: Math.max(0, effW - Math.max(ny1 * w1 - clr, ny2 * w2 - clr)), method: "split" };
+        } else if (nx3 * ny3 > 0) {
+          const rects = [];
+          for (let i = 0; i < nx1; i++) for (let j = 0; j < ny1; j++) rects.push({ x: i * l1, y: j * w1, w: l1 - clr, h: w1 - clr, rot: r1 });
+          for (let i = 0; i < nx3; i++) for (let j = 0; j < ny3; j++) rects.push({ x: i * l2, y: usedW + j * w2, w: l2 - clr, h: w2 - clr, rot: !r1 });
+          return { count: c2, rects, nx: nx1, ny: ny1, remL: Math.max(0, effL - Math.max(nx1 * l1 - clr, nx3 * l2 - clr)), remW: Math.max(0, effW - (usedW + ny3 * w2 - clr)), method: "split" };
+        }
+        return null;
+      };
+      const s1 = trySplit(bL, bW, bW, bL, false);
+      const s2 = trySplit(bW, bL, bL, bW, true);
+      if (s1 && s1.count > best.count) best = s1;
+      if (s2 && s2.count > best.count) best = s2;
+    }
+
+    return { best, normal, rotated };
+  }
+
+  function calculate() {
+    const dimU = $("dimUnit").value;
+    const wtU = $("wtUnit").value;
+    const df = DIM_TO_MM[dimU];
+    const wf = WT_TO_KG[wtU];
+
+    const cLenMm = num("cLen") * df;
+    const cWidMm = num("cWid") * df;
+    const cHeiMm = num("cHei") * df;
+    const cMaxWtRaw = optNum("cMaxWt");
+    const cMaxWtKg = cMaxWtRaw !== null ? cMaxWtRaw * wf : null;
+    const pThickMm = num("pThick") * df;
+    const pWtKg = num("pWt") * wf;
+    const overLenMm = num("overLen") * df;
+    const overWidMm = num("overWid") * df;
+
+    const bLenMm = num("bLen") * df;
+    const bWidMm = num("bWid") * df;
+    const bHeiMm = num("bHei") * df;
+    const bWtKg = num("bWt") * wf;
+    const totalQtyRaw = optNum("bQty");
+    const totalQty = totalQtyRaw !== null ? Math.floor(totalQtyRaw) : 0;
+    const clrMm = num("clearance") * df;
+    const maxLayersUser = optNum("maxLayers");
+    const allowRot = $("allowRotate").checked;
+    const keepUpright = $("keepUpright").checked;
+
+    const errBox = $("errorBox");
+    const warnBox = $("warningBadges");
+    warnBox.innerHTML = "";
+
+    if (cLenMm <= 0 || cWidMm <= 0 || cHeiMm <= 0 || bLenMm <= 0 || bWidMm <= 0 || bHeiMm <= 0) {
+      errBox.textContent = t("err_invalid");
+      errBox.classList.add("show");
+      return;
+    }
+
+    const effL = cLenMm + overLenMm;
+    const effW = cWidMm + overWidMm;
+    const effH = Math.max(0, cHeiMm - pThickMm);
+
+    const candidates = [
+      { l: bLenMm, w: bWidMm, h: bHeiMm, sideOn: false }
+    ];
+    if (!keepUpright) {
+      candidates.push({ l: bLenMm, w: bHeiMm, h: bWidMm, sideOn: true });
+      candidates.push({ l: bWidMm, w: bHeiMm, h: bLenMm, sideOn: true });
+    }
+
+    let chosen = null;
+    candidates.forEach(ori => {
+      if (ori.h > effH) return;
+      const res2d = calcBest2D(effL, effW, ori.l, ori.w, clrMm, allowRot);
+      if (res2d.best.count === 0) return;
+      let layers = Math.floor(effH / ori.h);
+      let limitedByWt = false;
+      let limitedByUser = false;
+
+      if (maxLayersUser !== null && maxLayersUser > 0 && layers > maxLayersUser) {
+        layers = Math.floor(maxLayersUser);
+        limitedByUser = true;
+      }
+      if (cMaxWtKg !== null && bWtKg > 0) {
+        const availWt = Math.max(0, cMaxWtKg - pWtKg);
+        const maxBoxesByWt = Math.floor(availWt / bWtKg);
+        const maxLayersByWt = Math.floor(maxBoxesByWt / res2d.best.count);
+        if (maxLayersByWt < layers) {
+          layers = Math.max(0, maxLayersByWt);
+          limitedByWt = true;
+        }
+      }
+      const total = res2d.best.count * layers;
+      if (!chosen || total > chosen.total) {
+        chosen = { ori, res2d, layers, total, limitedByWt, limitedByUser };
+      }
+    });
+
+    if (!chosen || chosen.total === 0) {
+      errBox.textContent = t("err_no_fit");
+      errBox.classList.add("show");
+      $("resTotal").textContent = "0";
+      $("resPerLayer").textContent = "0";
+      $("resLayers").textContent = "0";
+      $("resEff").textContent = "0%";
+      $("layoutSvg").innerHTML = "";
+      return;
+    }
+
+    errBox.classList.remove("show");
+    const { ori, res2d, layers, total, limitedByWt, limitedByUser } = chosen;
+    const best = res2d.best;
+
+    const methodMap = { normal: "method_normal", rotated: "method_rotated", split: "method_split" };
+    $("layoutMethodBadge").textContent = t(methodMap[best.method] || "method_normal");
+
+    if (limitedByWt) warnBox.innerHTML += `<span class="badge badge-danger">${t("warn_wt_limit")}</span>`;
+    if (ori.sideOn) warnBox.innerHTML += `<span class="badge badge-warn">${t("warn_side_on")}</span>`;
+    if (limitedByUser) warnBox.innerHTML += `<span class="badge badge-info">${t("warn_max_layer")}</span>`;
+
+    const cbmBox = (bLenMm * bWidMm * bHeiMm) / 1e9;
+    const totalCbm = cbmBox * total;
+    const totalCft = totalCbm * 35.3146667;
+    const containerCbm = (effL * effW * effH) / 1e9;
+    const effPct = containerCbm > 0 ? Math.min(100, (totalCbm / containerCbm) * 100) : 0;
+
+    const cargoKg = total * bWtKg;
+    const totalKg = cargoKg + pWtKg;
+    const totalLoadH = pThickMm + layers * ori.h;
+
+    const fmtDim = mm => {
+      if (dimU === "mm") return `${Math.round(mm)} mm`;
+      const v = mm / df;
+      return `${Math.round(v * 10) / 10} ${dimU} (${Math.round(mm)} mm)`;
+    };
+    const fmtWt = kg => {
+      if (wtU === "kg") return `${Math.round(kg * 10) / 10} kg`;
+      const v = kg / wf;
+      return `${Math.round(v * 10) / 10} lb (${Math.round(kg * 10) / 10} kg)`;
+    };
+
+    $("resTotal").textContent = `${total} ${t("unit_boxes")}`;
+    $("resTotalSub").textContent = `${totalCbm.toFixed(2)} CBM / ${totalCft.toFixed(1)} CFT`;
+    $("resPerLayer").textContent = `${best.count} ${t("unit_boxes")}`;
+    $("resGridSub").textContent = `${best.nx} × ${best.ny}`;
+    $("resLayers").textContent = `${layers} ${t("unit_layers")}`;
+    $("resHeightSub").textContent = fmtDim(totalLoadH);
+    $("resEff").textContent = `${effPct.toFixed(1)}%`;
+    $("resVolSub").textContent = `${totalCbm.toFixed(2)} / ${containerCbm.toFixed(2)} m³`;
+    $("resWt").textContent = fmtWt(totalKg);
+    $("resWtSub").textContent = cMaxWtKg ? `/ ${fmtWt(cMaxWtKg)}` : "";
+
+    const partialBox = $("partialBox");
+    let needed = 0, full = 0, rem = 0;
+    if (totalQty > 0) {
+      full = Math.floor(totalQty / total);
+      rem = totalQty % total;
+      needed = rem > 0 ? full + 1 : full;
+      $("resPallets").textContent = `${needed} ${t("unit_pallets")}`;
+      $("resPalletsSub").textContent = `${totalQty} ${t("unit_boxes")}`;
+      if (rem > 0) {
+        const remLayers = Math.ceil(rem / best.count);
+        const remH = pThickMm + remLayers * ori.h;
+        const remW = rem * bWtKg + pWtKg;
+        partialBox.textContent = t("partial_fmt", {
+          full, rem, remLayers, remH: fmtDim(remH), remW: fmtWt(remW)
+        });
+      } else {
+        partialBox.textContent = t("full_only_fmt", { full });
+      }
+      partialBox.style.display = "block";
+    } else {
+      $("resPallets").textContent = "-";
+      $("resPalletsSub").textContent = "-";
+      partialBox.style.display = "none";
+    }
+
+    // レンガ積み注記 & SVG描画
+    const brickNote = $("brickNote");
+    const evenAlt = best.isRot ? res2d.normal : res2d.rotated;
+    if (brickMode) {
+      if (best.count !== evenAlt.count) {
+        brickNote.textContent = t("brick_warn", { a: best.count, b: evenAlt.count });
+      } else {
+        brickNote.textContent = t("brick_same", { a: best.count });
+      }
+      brickNote.classList.add("show");
+    } else {
+      brickNote.classList.remove("show");
+    }
+
+    const drawLayout = (brickMode && evenAlt.count > 0) ? evenAlt : best;
+    renderSvg(effL, effW, drawLayout, fmtDim);
+    renderChecklist(layers, needed);
+
+    lastResult = {
+      total, perLayer: best.count, layers, effPct, totalCbm, totalCft,
+      totalKg, totalLoadH, needed, full, rem, method: t(methodMap[best.method]),
+      dimU, wtU, fmtDim, fmtWt, warnSide: ori.sideOn, warnWt: limitedByWt
+    };
+    $("printHeader").textContent = `${t("app_title")} — ${new Date().toLocaleString()}`;
+  }
+
+  function renderSvg(effL, effW, layout, fmtDim) {
+    const svg = $("layoutSvg");
+    const maxW = 552, maxH = 312;
+    const scale = Math.min(maxW / effL, maxH / effW);
+    const drawW = effL * scale;
+    const drawH = effW * scale;
+    const ox = (600 - drawW) / 2;
+    const oy = (360 - drawH) / 2;
+
+    let html = `<rect x="${ox}" y="${oy}" width="${drawW}" height="${drawH}" fill="#e2e8f0" stroke="#334155" stroke-width="2" rx="3"/>`;
+    layout.rects.forEach(r => {
+      const fill = r.rot ? "#10b981" : "#3b82f6";
+      const stroke = r.rot ? "#047857" : "#1d4ed8";
+      html += `<rect x="${ox + r.x * scale}" y="${oy + r.y * scale}" width="${Math.max(1, r.w * scale)}" height="${Math.max(1, r.h * scale)}" fill="${fill}" stroke="${stroke}" stroke-width="1" opacity="0.9"/>`;
+    });
+    svg.innerHTML = html;
+    $("svgMeta").textContent = `${layout.nx} × ${layout.ny} (${layout.count} ${t("unit_boxes")}) | ${t("dead_space")} L: ${fmtDim(layout.remL)} / W: ${fmtDim(layout.remW)}`;
+  }
+
+  function renderChecklist(layers, pallets) {
+    const box = $("checklist");
+    box.innerHTML = "";
+    const count = Math.min(20, pallets > 1 ? pallets : layers);
+    const label = pallets > 1 ? t("chk_pallet") : t("chk_layer");
+    for (let i = 1; i <= count; i++) {
+      const div = document.createElement("div");
+      div.className = "check-item";
+      div.innerHTML = `<input type="checkbox"> <span>${i} ${label}</span>`;
+      div.addEventListener("click", e => {
+        const cb = div.querySelector("input");
+        if (e.target !== cb) cb.checked = !cb.checked;
+        div.classList.toggle("done", cb.checked);
+      });
+      box.appendChild(div);
+    }
+  }
+
+  function getStateObj() {
+    const ids = ["dimUnit","wtUnit","cLen","cWid","cHei","cMaxWt","pThick","pWt","overLen","overWid","bLen","bWid","bHei","bWt","bQty","clearance","maxLayers"];
+    const o = { activePreset };
+    ids.forEach(id => { o[id] = $(id).value; });
+    o.allowRotate = $("allowRotate").checked;
+    o.keepUpright = $("keepUpright").checked;
+    return o;
+  }
+
+  function setStateObj(o) {
+    if (!o) return;
+    if (o.activePreset) activePreset = o.activePreset;
+    Object.keys(o).forEach(k => {
+      const el = $(k);
+      if (!el) return;
+      if (el.type === "checkbox") el.checked = !!o[k];
+      else el.value = o[k];
+    });
+    renderPresets();
+    updatePresetNote();
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_STATE, JSON.stringify(getStateObj())); } catch (e) {}
+  }
+
+  function loadSample() {
+    activePreset = "jp_std";
+    $("dimUnit").value = "mm";
+    $("wtUnit").value = "kg";
+    $("cLen").value = 1100; $("cWid").value = 1100; $("cHei").value = 1500;
+    $("cMaxWt").value = 1000; $("pThick").value = 150; $("pWt").value = 20;
+    $("overLen").value = 0; $("overWid").value = 0;
+    $("bLen").value = 400; $("bWid").value = 300; $("bHei").value = 250;
+    $("bWt").value = 8; $("bQty").value = 100; $("clearance").value = 0; $("maxLayers").value = "";
+    $("allowRotate").checked = true; $("keepUpright").checked = true;
+    renderPresets(); updatePresetNote(); saveState(); calculate();
+  }
+
+  function renderSavedList() {
+    const list = $("savedList");
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem(STORAGE_SAVED) || "[]"); } catch (e) {}
+    if (!arr.length) {
+      list.innerHTML = `<div style="font-size:0.84rem;color:var(--text-muted);">${t("msg_no_saved")}</div>`;
+      return;
+    }
+    list.innerHTML = "";
+    arr.forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "saved-row";
+      row.innerHTML = `<strong>${item.name}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn btn-sm" data-l="${idx}">${t("btn_load")}</button><button type="button" class="btn btn-sm btn-danger-outline" data-d="${idx}">${t("btn_del")}</button></div>`;
+      row.querySelector("[data-l]").addEventListener("click", () => {
+        setStateObj(item.state); saveState(); calculate(); showToast(t("msg_loaded"));
+      });
+      row.querySelector("[data-d]").addEventListener("click", () => {
+        arr.splice(idx, 1);
+        localStorage.setItem(STORAGE_SAVED, JSON.stringify(arr));
+        renderSavedList(); showToast(t("msg_deleted"));
+      });
+      list.appendChild(row);
+    });
+  }
+
+  function copySummary() {
+    if (!lastResult) return;
+    const r = lastResult;
+    const lines = [
+      `[${t("app_title")}]`,
+      `${t("kpi_total_per")}: ${r.total} ${t("unit_boxes")} (${r.perLayer} × ${r.layers}${t("unit_layers")})`,
+      `${t("kpi_efficiency")}: ${r.effPct.toFixed(1)}% / ${r.totalCbm.toFixed(2)} CBM`,
+      `${t("kpi_weight")}: ${r.fmtWt(r.totalKg)} / H: ${r.fmtDim(r.totalLoadH)}`,
+      `${r.method}`
+    ];
+    if (r.needed > 0) lines.push(`${t("kpi_pallets")}: ${r.needed} ${t("unit_pallets")}`);
+    if (r.warnSide) lines.push(t("warn_side_on"));
+    if (r.warnWt) lines.push(t("warn_wt_limit"));
+    navigator.clipboard.writeText(lines.join("\n")).then(() => {
+      showToast(t("msg_copied"));
+    });
+  }
+
+  function shareTool() {
+    const shareData = { title: t("app_title"), text: t("share_text"), url: window.location.href };
+    if (navigator.share) {
+      navigator.share(shareData).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(`${t("share_text")}\n${window.location.href}`).then(() => {
+        showToast(t("msg_shared"));
+      });
+    }
+  }
+
+  // イベント登録
+  $("langSelect").addEventListener("change", e => updateLanguage(e.target.value));
+  $("sampleBtn").addEventListener("click", loadSample);
+  $("clearBtn").addEventListener("click", () => {
+    lastSnapshot = getStateObj();
+    ["cLen","cWid","cHei","cMaxWt","pThick","pWt","overLen","overWid","bLen","bWid","bHei","bWt","bQty","clearance","maxLayers"].forEach(id => { $(id).value = ""; });
+    $("undoBar").classList.add("show");
+    calculate();
+  });
+  $("undoBtn").addEventListener("click", () => {
+    if (lastSnapshot) { setStateObj(lastSnapshot); saveState(); calculate(); }
+    $("undoBar").classList.remove("show");
+  });
+  $("brickToggleBtn").addEventListener("click", () => {
+    brickMode = !brickMode;
+    $("brickToggleBtn").textContent = t(brickMode ? "btn_brick_on" : "btn_brick_off");
+    calculate();
+  });
+  $("copyBtn").addEventListener("click", copySummary);
+  $("printBtn").addEventListener("click", () => { window.print(); });
+  $("shareHeaderBtn").addEventListener("click", shareTool);
+  $("shareResultBtn").addEventListener("click", shareTool);
+  $("saveBtn").addEventListener("click", () => {
+    const name = $("saveName").value.trim();
+    if (!name) { showToast(t("msg_enter_name")); return; }
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem(STORAGE_SAVED) || "[]"); } catch (e) {}
+    arr.unshift({ name, state: getStateObj() });
+    localStorage.setItem(STORAGE_SAVED, JSON.stringify(arr.slice(0, 20)));
+    $("saveName").value = "";
+    renderSavedList(); showToast(t("msg_saved"));
+  });
+
+  document.querySelectorAll("input, select").forEach(el => {
+    if (el.id === "langSelect" || el.id === "saveName") return;
+    if (el.type === "number") el.addEventListener("focus", () => el.select());
+    el.addEventListener("input", () => { saveState(); if (el.id === "dimUnit") renderPresets(); calculate(); });
+    el.addEventListener("change", () => { saveState(); if (el.id === "dimUnit") renderPresets(); calculate(); });
+  });
+
+  // 初期化
+  currentLang = detectLang();
+  const params = new URLSearchParams(window.location.search);
+  const urlLang = (params.get("lang") || "").toLowerCase().slice(0, 2);
+  $("langSelect").value = I18N[urlLang] ? urlLang : (localStorage.getItem(STORAGE_LANG) || "auto");
+
+  try {
+    const savedState = JSON.parse(localStorage.getItem(STORAGE_STATE) || "null");
+    if (savedState && savedState.cLen) setStateObj(savedState);
+    else loadSample();
+  } catch (e) { loadSample(); }
+
+  updateLanguage($("langSelect").value);
+})();
+</script>
+</body>
+</html>
