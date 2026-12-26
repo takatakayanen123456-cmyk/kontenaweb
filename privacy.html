@@ -18,9 +18,14 @@
   h2 { font-size: 1.08rem; margin: 20px 0 8px; color: #1d4ed8; }
   p { margin-bottom: 10px; font-size: 0.94rem; color: #334155; }
   .en { color: #475569; font-size: 0.9rem; margin-top: -4px; }
+  .links { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
   .back {
-    display: inline-block; margin-top: 22px; padding: 10px 16px;
+    display: inline-block; padding: 10px 16px;
     background: #1d4ed8; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 700;
+  }
+  .sub-link {
+    display: inline-block; padding: 10px 16px;
+    background: #f8fafc; color: #1d4ed8; border: 1px solid #cbd5e1; text-decoration: none; border-radius: 8px; font-weight: 700;
   }
 </style>
 </head>
@@ -28,7 +33,7 @@
 <div class="wrap">
   <h1>プライバシーポリシー / Privacy Policy</h1>
 
-  <h2>1. Google AdSenseによる広告配信とCookieの利用 / Advertising & Cookies</h2>
+  <h2>1. Google AdSenseによる広告配信とCookieの利用 / Advertising &amp; Cookies</h2>
   <p>当サイトでは、第三者配信の広告サービス「Google AdSense（パブリッシャーID: pub-8713063737815422）」を利用しています。広告配信事業者は、ユーザーの興味に応じた広告を表示するためにCookie（クッキー）を使用することがあります。Cookieを無効にする設定およびGoogleアドセンスに関する詳細は「広告 – ポリシーと規約 – Google」をご覧ください。</p>
   <p class="en">This site uses Google AdSense (Publisher ID: pub-8713063737815422) to serve ads. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.</p>
 
@@ -44,7 +49,10 @@
   <p>運営者・開発者連絡先：kasimayu@orion.ocn.ne.jp</p>
   <p class="en">Contact Email: kasimayu@orion.ocn.ne.jp</p>
 
-  <a href="./" class="back">トップへ戻る / Back to Top</a>
+  <div class="links">
+    <a href="./index.html" class="back">トップへ戻る / Back to Top</a>
+    <a href="./about.html" class="sub-link">運営者情報 / About &amp; Contact</a>
+  </div>
 </div>
 </body>
 </html>
